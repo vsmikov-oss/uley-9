@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ULEY | Арбитраж — База SIM-карт</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;700;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
+<style>
+:root {
+  --bg: #05070a; --card-bg: rgba(13,17,23,0.8); --cyan: #00f2ff;
+  --magenta: #ff00c8; --yellow: #f4d03f; --green: #2ecc71; --red: #e74c3c;
+  --border: rgba(0,242,255,0.2);
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  background: var(--bg); color: #e2e8f0; font-family: 'Outfit', sans-serif;
+  min-height: 100vh; padding: 30px 20px;
+  background-image:
+    radial-gradient(circle at 10% 20%, rgba(0,242,255,0.04) 0%, transparent 40%),
+    radial-gradient(circle at 90% 80%, rgba(255,0,200,0.04) 0%, transparent 40%);
+}
+.header { text-align: center; margin-bottom: 30px; }
+.header h1 {
+  font-size: 2.2rem; font-weight: 900; letter-spacing: 8px; text-transform: uppercase;
+  background: linear-gradient(90deg, var(--yellow), var(--magenta));
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+}
+.header p { font-family: 'JetBrains Mono'; font-size: 11px; letter-spacing: 3px; color: rgba(255,255,255,0.35); margin-top: 6px; }
+
+.toolbar {
+  display: flex; gap: 12px; align-items: center; justify-content: space-between;
+  max-width: 1400px; margin: 0 auto 20px; flex-wrap: wrap;
+}
+.toolbar-left { display: flex; gap: 10px; align-items: center; }
+.toolbar-right { display: flex; gap: 10px; align-items: center; }
+
+.btn {
+  padding: 8px 18px; border: 1px solid var(--cyan); background: rgba(0,242,255,0.08);
+  color: var(--cyan); border-radius: 4px; cursor: pointer; font-family: 'JetBrains Mono';
+  font-size: 11px; letter-spacing: 1px; transition: all 0.2s;
+}
+.btn:hover { background: rgba(0,242,255,0.2); box-shadow: 0 0 15px rgba(0,242,255,0.3); }
+.btn-green { border-color: var(--green); color: var(--green); background: rgba(46,204,113,0.08); }
+.btn-green:hover { background: rgba(46,204,113,0.2); box-shadow: 0 0 15px rgba(46,204,113,0.3); }
+.btn-red { border-color: var(--red); color: var(--red); background: rgba(231,76,60,0.08); }
+.btn-red:hover { background: rgba(231,76,60,0.2); }
+.btn-yellow { border-color: var(--yellow); color: var(--yellow); background: rgba(244,208,63,0.08); }
+.btn-yellow:hover { background: rgba(244,208,63,0.2); }
+
+.search-box {
+  padding: 7px 14px; border: 1px solid var(--border); background: rgba(0,0,0,0.3);
+  color: #e2e8f0; border-radius: 4px; font-family: 'JetBrains Mono'; font-size: 11px;
+  width: 200px; outline: none;
+}
+.search-box:focus { border-color: var(--cyan); box-shadow: 0 0 10px rgba(0,242,255,0.15); }
+
+.counter { font-family: 'JetBrains Mono'; font-size: 11px; color: rgba(255,255,255,0.4); }
+
+.table-wrap {
+  max-width: 1400px; margin: 0 auto; overflow-x: auto;
+  border: 1px solid var(--border); border-radius: 6px;
+  background: var(--card-bg); backdrop-filter: blur(10px);
+}
+table { width: 100%; border-collapse: collapse; font-size: 12px; }
+thead { position: sticky; top: 0; z-index: 2; }
+th {
+  background: rgba(0,242,255,0.08); color: var(--cyan); padding: 10px 8px;
+  text-align: left; font-family: 'JetBrains Mono'; font-size: 10px;
+  letter-spacing: 1.5px; text-transform: uppercase; border-bottom: 1px solid var(--border);
+  white-space: nowrap; user-select: none; -webkit-user-select: none;
+  position: relative;
+}
+th span { cursor: pointer; display: block; overflow: hidden; text-overflow: ellipsis; }
+th:hover { background: rgba(0,242,255,0.15); }
+.resizer {
+  position: absolute; top: 0; right: 0; width: 6px; height: 100%;
+  cursor: col-resize; z-index: 10;
+}
+.resizer:hover { background: rgba(0,242,255,0.4); }
+td {
+  padding: 8px; border-bottom: 1px solid rgba(255,255,255,0.04);
+  font-family: 'JetBrains Mono'; font-size: 11px; vertical-align: middle;
+}
+tr:hover td { background: rgba(0,242,255,0.03); }
+
+td input, td select {
+  background: transparent; border: 1px solid transparent; color: #e2e8f0;
+  padding: 4px 6px; border-radius: 3px; font-family: 'JetBrains Mono'; font-size: 11px;
+  width: 100%; outline: none; transition: border 0.2s;
+}
+td input:focus, td select:focus { border-color: var(--cyan); background: rgba(0,0,0,0.3); }
+td select { cursor: pointer; }
+td select option { background: #0d1117; color: #e2e8f0; }
+
+.status-badge {
+  display: inline-block; padding: 2px 8px; border-radius: 3px; font-size: 9px;
+  letter-spacing: 1px; font-weight: 700;
+}
+.status-active { background: rgba(46,204,113,0.15); color: var(--green); border: 1px solid rgba(46,204,113,0.3); }
+.status-paused { background: rgba(244,208,63,0.15); color: var(--yellow); border: 1px solid rgba(244,208,63,0.3); }
+.status-dead { background: rgba(231,76,60,0.15); color: var(--red); border: 1px solid rgba(231,76,60,0.3); }
+.status-new { background: rgba(0,242,255,0.15); color: var(--cyan); border: 1px solid rgba(0,242,255,0.3); }
+
+.row-actions { display: flex; gap: 4px; }
+.row-btn {
+  width: 24px; height: 24px; border: 1px solid rgba(255,255,255,0.1);
+  background: transparent; color: rgba(255,255,255,0.4); border-radius: 3px;
+  cursor: pointer; font-size: 12px; display: flex; align-items: center; justify-content: center;
+  transition: all 0.2s;
+}
+.row-btn:hover { color: #fff; border-color: rgba(255,255,255,0.3); }
+.row-btn.del:hover { color: var(--red); border-color: var(--red); }
+
+.toast {
+  position: fixed; bottom: 30px; right: 30px; padding: 12px 24px;
+  background: rgba(46,204,113,0.9); color: #fff; border-radius: 6px;
+  font-family: 'JetBrains Mono'; font-size: 12px; opacity: 0;
+  transform: translateY(20px); transition: all 0.3s; pointer-events: none; z-index: 999;
+}
+.toast.show { opacity: 1; transform: translateY(0); }
+.toast.error { background: rgba(231,76,60,0.9); }
+
+.col-num { width: 40px; text-align: center; color: rgba(255,255,255,0.2); }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>📱 Арбитраж</h1>
+  <p>БАЗА SIM-КАРТ И АККАУНТОВ</p>
+</div>
+
+<div class="toolbar">
+  <div class="toolbar-left">
+    <button class="btn btn-green" onclick="addRow()">＋ ДОБАВИТЬ</button>
+    <button class="btn btn-yellow" onclick="addColumn()">＋ СТОЛБЕЦ</button>
+    <button class="btn btn-red" onclick="deleteSelected()">✕ УДАЛИТЬ</button>
+    <span class="counter" id="counter">0 записей</span>
+  </div>
+  <div class="toolbar-right">
+    <input type="file" id="csv-file" accept=".csv" style="display:none" onchange="importCSV(event)">
+    <button class="btn btn-yellow" onclick="document.getElementById('csv-file').click()">📥 IMPORT CSV</button>
+    <input type="text" class="search-box" id="search" placeholder="Поиск..." oninput="filterRows()">
+    <button class="btn" onclick="exportCSV()">📤 EXPORT CSV</button>
+    <button class="btn btn-green" onclick="saveData()">💾 СОХРАНИТЬ</button>
+  </div>
+</div>
+
+<div class="table-wrap">
+  <table id="arb-table">
+    <thead>
+      <tr id="header-row">
+      </tr>
+    </thead>
+    <tbody id="table-body"></tbody>
+  </table>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const STORAGE_KEY = 'uley_arbitrazh_data';
+const COLUMNS_KEY = 'uley_arbitrazh_columns';
+
+const DEFAULT_COLUMNS = [
+  { key: 'phone', label: 'Номер телефона', type: 'text' },
+  { key: 'operator', label: 'Оператор', type: 'text' },
+  { key: 'status', label: 'Статус', type: 'select', options: ['Новый','Активный','Пауза','Мёртвый'] },
+  { key: 'pin1', label: 'PIN 1', type: 'text' },
+  { key: 'pin2', label: 'PIN 2', type: 'text' },
+  { key: 'firstName', label: 'Имя', type: 'text' },
+  { key: 'lastName', label: 'Фамилия', type: 'text' },
+  { key: 'email', label: 'E-mail', type: 'text' },
+  { key: 'password', label: 'Password', type: 'text' },
+  { key: 'operatorPass', label: 'Пароль оператора', type: 'text' },
+  { key: 'expiryDate', label: 'Годен до', type: 'date' },
+  { key: 'balance', label: 'Баланс', type: 'text' }
+];
+
+let columns = JSON.parse(localStorage.getItem(COLUMNS_KEY)) || [...DEFAULT_COLUMNS];
+let data = [];
+let sortCol = null;
+let sortAsc = true;
+
+function loadData() {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    data = saved ? JSON.parse(saved) : [];
+  } catch { data = []; }
+  renderTable();
+  if (!data.length) {
+    fetch('/api/arbitrazh').then(r => r.json()).then(sd => {
+      if (sd && sd.length) {
+        data = sd;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        renderTable();
+      }
+    }).catch(() => {});
+  }
+}
+
+function saveData() {
+  collectFromDOM();
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  localStorage.setItem(COLUMNS_KEY, JSON.stringify(columns));
+  fetch('/api/arbitrazh', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ data, columns })
+  }).catch(() => {});
+  showToast('Данные сохранены');
+}
+
+function collectFromDOM() {
+  const rows = document.querySelectorAll('#table-body tr');
+  data = [];
+  rows.forEach(row => {
+    if (row.style.display === 'none') return;
+    const entry = {};
+    columns.forEach((col, ci) => {
+      const cell = row.querySelector(`[data-col="${col.key}"]`);
+      if (cell) {
+        const input = cell.querySelector('input, select');
+        entry[col.key] = input ? input.value : '';
+      }
+    });
+    data.push(entry);
+  });
+}
+
+function renderTable() {
+  renderHeaders();
+  const tbody = document.getElementById('table-body');
+  tbody.innerHTML = '';
+  data.forEach((entry, idx) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td class="col-num">${idx + 1}</td>
+      <td><input type="checkbox" class="row-check"></td>`;
+    columns.forEach(col => {
+      const td = document.createElement('td');
+      td.dataset.col = col.key;
+      if (col.type === 'select') {
+        const sel = document.createElement('select');
+        (col.options || []).forEach(opt => {
+          const o = document.createElement('option');
+          o.value = opt; o.textContent = opt;
+          if (entry[col.key] === opt) o.selected = true;
+          sel.appendChild(o);
+        });
+        sel.className = getStatusClass(entry[col.key] || '');
+        sel.onchange = function() { this.className = getStatusClass(this.value); };
+        td.appendChild(sel);
+      } else if (col.type === 'date') {
+        td.innerHTML = `<input type="date" value="${entry[col.key] || ''}">`;
+      } else {
+        td.innerHTML = `<input type="text" value="${escapeHtml(entry[col.key] || '')}">`;
+      }
+      tr.appendChild(td);
+    });
+    tr.innerHTML += `<td><div class="row-actions">
+      <button class="row-btn" onclick="duplicateRow(this)">📋</button>
+      <button class="row-btn del" onclick="deleteRow(this)">✕</button>
+    </div></td>`;
+    tbody.appendChild(tr);
+  });
+  updateCounter();
+}
+
+function renderHeaders() {
+  const hr = document.getElementById('header-row');
+  hr.innerHTML = `<th class="col-num" style="width:40px">#</th><th style="width:40px"><input type="checkbox" id="select-all" onchange="toggleSelectAll()"></th>`;
+  columns.forEach((col, i) => {
+    const th = document.createElement('th');
+    if (col.width) th.style.width = col.width + 'px';
+    th.innerHTML = `<span onclick="sortByColumn(${i})" ondblclick="renameColumn(${i})">${col.label}</span>`;
+    
+    const resizer = document.createElement('div');
+    resizer.className = 'resizer';
+    resizer.onmousedown = (e) => initResize(e, th, i);
+    th.appendChild(resizer);
+    hr.appendChild(th);
+  });
+  hr.innerHTML += '<th style="width:80px">Действия</th>';
+}
+
+function initResize(e, th, idx) {
+  e.stopPropagation();
+  let startX = e.clientX;
+  let startWidth = th.offsetWidth;
+  
+  const doResize = (ev) => {
+    const newWidth = Math.max(40, startWidth + (ev.clientX - startX));
+    th.style.width = newWidth + 'px';
+  };
+  const stopResize = (ev) => {
+    document.removeEventListener('mousemove', doResize);
+    document.removeEventListener('mouseup', stopResize);
+    columns[idx].width = parseInt(th.style.width);
+    saveData();
+    renderTable();
+  };
+  document.addEventListener('mousemove', doResize);
+  document.addEventListener('mouseup', stopResize);
+}
+
+function addRow() {
+  collectFromDOM();
+  const entry = {};
+  columns.forEach(col => entry[col.key] = col.type === 'select' ? (col.options?.[0] || '') : '');
+  data.push(entry);
+  renderTable();
+  showToast('＋ Строка добавлена');
+}
+
+function addColumn() {
+  const name = prompt('Название нового столбца:');
+  if (!name || !name.trim()) return;
+  const key = 'custom_' + Date.now();
+  collectFromDOM();
+  columns.push({ key, label: name.trim(), type: 'text' });
+  data.forEach(entry => entry[key] = '');
+  renderTable();
+}
+
+function renameColumn(idx) {
+  const newName = prompt('Новое имя столбца:', columns[idx].label);
+  if (!newName || !newName.trim()) return;
+  columns[idx].label = newName.trim();
+  renderTable();
+}
+
+function deleteRow(btn) {
+  btn.closest('tr').remove();
+  collectFromDOM();
+  updateCounter();
+}
+
+function duplicateRow(btn) {
+  const row = btn.closest('tr');
+  const idx = Array.from(row.parentNode.children).indexOf(row);
+  collectFromDOM();
+  data.splice(idx + 1, 0, { ...data[idx] });
+  renderTable();
+}
+
+function deleteSelected() {
+  collectFromDOM();
+  const checks = document.querySelectorAll('.row-check');
+  data = data.filter((_, i) => !checks[i].checked);
+  renderTable();
+}
+
+function toggleSelectAll() {
+  const all = document.getElementById('select-all');
+  document.querySelectorAll('.row-check').forEach(cb => cb.checked = all.checked);
+}
+
+function filterRows() {
+  const q = document.getElementById('search').value.toLowerCase();
+  document.querySelectorAll('#table-body tr').forEach(row => {
+    row.style.display = row.textContent.toLowerCase().includes(q) ? '' : 'none';
+  });
+  updateCounter();
+}
+
+function sortByColumn(colIdx) {
+  collectFromDOM();
+  const key = columns[colIdx].key;
+  if (sortCol === colIdx) { sortAsc = !sortAsc; } else { sortCol = colIdx; sortAsc = true; }
+  data.sort((a, b) => {
+    const va = (a[key] || '').toLowerCase();
+    const vb = (b[key] || '').toLowerCase();
+    return sortAsc ? va.localeCompare(vb) : vb.localeCompare(va);
+  });
+  renderTable();
+}
+
+function exportCSV() {
+  collectFromDOM();
+  const header = columns.map(c => c.label).join(',');
+  const rows = data.map(entry => columns.map(c => `"${(entry[c.key]||'').replace(/"/g,'""')}"`).join(','));
+  const csv = [header, ...rows].join('\n');
+  const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `arbitrazh_${new Date().toISOString().slice(0,10)}.csv`;
+  a.click();
+  showToast('📤 CSV экспортирован');
+}
+
+function importCSV(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(evt) {
+    const text = evt.target.result;
+    parseCSV(text);
+    e.target.value = ''; 
+  };
+  reader.readAsText(file, 'utf-8');
+}
+
+function parseCSV(text) {
+  if (text.charCodeAt(0) === 0xFEFF) text = text.slice(1);
+  const lines = text.split('\n').filter(l => l.trim());
+  if (lines.length < 2) return;
+  
+  const parseLine = (line) => {
+    let result = []; let current = ''; let inQuotes = false;
+    for(let i=0; i<line.length; i++) {
+      let char = line[i];
+      if (inQuotes) {
+        if (char === '"' && line[i+1] === '"') { current += '"'; i++; }
+        else if (char === '"') inQuotes = false;
+        else current += char;
+      } else {
+        if (char === '"') inQuotes = true;
+        else if (char === ',') { result.push(current); current = ''; }
+        else current += char;
+      }
+    }
+    result.push(current);
+    return result;
+  };
+  
+  const headers = parseLine(lines[0]);
+  let importedCount = 0;
+  
+  for(let i=1; i<lines.length; i++) {
+    const row = parseLine(lines[i]);
+    const entry = {};
+    columns.forEach(col => {
+      const hIdx = headers.findIndex(h => h.trim() === col.label.trim());
+      if (hIdx !== -1 && row[hIdx]) {
+        entry[col.key] = row[hIdx].trim();
+      } else {
+        entry[col.key] = col.type === 'select' ? (col.options?.[0]||'') : '';
+      }
+    });
+    data.push(entry);
+    importedCount++;
+  }
+  renderTable();
+  saveData();
+  showToast(`📥 Импортировано ${importedCount} строк`);
+}
+
+function getStatusClass(val) {
+  const m = { 'Активный':'status-active','Пауза':'status-paused','Мёртвый':'status-dead','Новый':'status-new' };
+  return 'status-badge ' + (m[val] || 'status-new');
+}
+
+function escapeHtml(s) { return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+function updateCounter() {
+  const visible = document.querySelectorAll('#table-body tr:not([style*="display: none"])').length;
+  document.getElementById('counter').textContent = `${visible} записей`;
+}
+
+function showToast(msg, isError) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show' + (isError ? ' error' : '');
+  setTimeout(() => t.className = 'toast', 2500);
+}
+
+// Init
+loadData();
+if (!data.length) { data = [{}]; columns.forEach(c => data[0][c.key] = ''); }
+renderTable();
+</script>
+</body>
+</html>

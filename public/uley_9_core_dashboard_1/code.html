@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>ULEY-9 Control Center</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "tertiary-fixed-dim": "#aacdd1",
+                      "surface": "#131408",
+                      "secondary-container": "#00f1fe",
+                      "on-error-container": "#ffdad6",
+                      "surface-tint": "#c5cf00",
+                      "outline-variant": "#474832",
+                      "on-secondary": "#00363a",
+                      "on-tertiary-fixed": "#002022",
+                      "on-surface-variant": "#c8c8ab",
+                      "on-surface": "#e5e3ce",
+                      "tertiary-container": "#c5e9ed",
+                      "primary-fixed": "#e1ed00",
+                      "primary": "#ffffff",
+                      "on-secondary-fixed-variant": "#004f54",
+                      "on-error": "#690005",
+                      "on-background": "#e5e3ce",
+                      "inverse-surface": "#e5e3ce",
+                      "on-tertiary-container": "#496a6e",
+                      "surface-container-highest": "#353627",
+                      "on-tertiary": "#123539",
+                      "secondary-fixed": "#74f5ff",
+                      "on-secondary-container": "#006a70",
+                      "surface-bright": "#3a3a2b",
+                      "on-primary-container": "#636900",
+                      "on-primary-fixed-variant": "#464a00",
+                      "surface-variant": "#353627",
+                      "surface-container-high": "#2a2b1d",
+                      "primary-fixed-dim": "#c5cf00",
+                      "secondary-fixed-dim": "#00dbe7",
+                      "secondary": "#ddfcff",
+                      "primary-container": "#e1ed00",
+                      "tertiary-fixed": "#c5e9ed",
+                      "outline": "#929277",
+                      "error": "#ffb4ab",
+                      "background": "#131408",
+                      "on-primary-fixed": "#1b1d00",
+                      "tertiary": "#ffffff",
+                      "inverse-on-surface": "#313123",
+                      "on-tertiary-fixed-variant": "#2b4c4f",
+                      "surface-dim": "#131408",
+                      "surface-container": "#202013",
+                      "on-primary": "#303300",
+                      "error-container": "#93000a",
+                      "surface-container-low": "#1c1c0f",
+                      "inverse-primary": "#5d6300",
+                      "on-secondary-fixed": "#002022",
+                      "surface-container-lowest": "#0e0f04"
+              },
+              "borderRadius": {
+                      "DEFAULT": "0.25rem",
+                      "lg": "0.5rem",
+                      "xl": "0.75rem",
+                      "full": "9999px"
+              },
+              "spacing": {
+                      "margin": "24px",
+                      "unit": "4px",
+                      "gutter": "16px",
+                      "container-max": "1440px"
+              },
+              "fontFamily": {
+                      "headline-md": [
+                              "Space Grotesk"
+                      ],
+                      "body-rg": [
+                              "Space Grotesk"
+                      ],
+                      "label-caps": [
+                              "Space Grotesk"
+                      ],
+                      "display-lg": [
+                              "Space Grotesk"
+                      ],
+                      "code-sm": [
+                              "Space Grotesk"
+                      ]
+              },
+              "fontSize": {
+                      "headline-md": [
+                              "24px",
+                              {
+                                      "lineHeight": "1.2",
+                                      "letterSpacing": "0.02em",
+                                      "fontWeight": "600"
+                              }
+                      ],
+                      "body-rg": [
+                              "16px",
+                              {
+                                      "lineHeight": "1.5",
+                                      "letterSpacing": "0em",
+                                      "fontWeight": "400"
+                              }
+                      ],
+                      "label-caps": [
+                              "12px",
+                              {
+                                      "lineHeight": "1",
+                                      "letterSpacing": "0.15em",
+                                      "fontWeight": "700"
+                              }
+                      ],
+                      "display-lg": [
+                              "48px",
+                              {
+                                      "lineHeight": "1.1",
+                                      "letterSpacing": "-0.04em",
+                                      "fontWeight": "700"
+                              }
+                      ],
+                      "code-sm": [
+                              "13px",
+                              {
+                                      "lineHeight": "1.4",
+                                      "letterSpacing": "0.05em",
+                                      "fontWeight": "500"
+                              }
+                      ]
+              }
+      },
+          },
+        }
+      </script>
+<style>
+        body {
+            background-color: #10141a;
+            color: #e5e3ce;
+        }
+        .scanline-bg {
+            background-image: linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,0) 50%, rgba(0,0,0,0.1) 50%, rgba(0,0,0,0.1));
+            background-size: 100% 4px;
+        }
+        .hud-border {
+            border: 1px solid rgba(0, 242, 255, 0.2);
+            position: relative;
+        }
+        .hud-border::before, .hud-border::after {
+            content: '';
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            border: 1px solid rgba(0, 242, 255, 0.8);
+        }
+        .hud-border::before {
+            top: -1px;
+            left: -1px;
+            border-right: none;
+            border-bottom: none;
+        }
+        .hud-border::after {
+            bottom: -1px;
+            right: -1px;
+            border-left: none;
+            border-top: none;
+        }
+        
+        .hud-border-yellow {
+             border: 1px solid rgba(242, 255, 0, 0.2);
+        }
+        .hud-border-yellow::before, .hud-border-yellow::after {
+             border-color: rgba(242, 255, 0, 0.8);
+        }
+
+        .hud-border-critical {
+            border: 2px solid rgba(242, 255, 0, 0.8);
+            box-shadow: 0 0 20px rgba(242, 255, 0, 0.3), inset 0 0 20px rgba(0, 242, 255, 0.2);
+        }
+        .hud-border-critical::before, .hud-border-critical::after {
+            content: '';
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            border: 2px solid rgba(0, 242, 255, 1);
+        }
+        .hud-border-critical::before {
+            top: -2px;
+            left: -2px;
+            border-right: none;
+            border-bottom: none;
+        }
+        .hud-border-critical::after {
+            bottom: -2px;
+            right: -2px;
+            border-left: none;
+            border-top: none;
+        }
+
+        .glow-text-cyan {
+            text-shadow: 0 0 10px rgba(0, 242, 255, 0.7);
+        }
+        .glow-text-yellow {
+            text-shadow: 0 0 10px rgba(242, 255, 0, 0.7);
+        }
+        .glow-text-critical {
+            text-shadow: 0 0 15px rgba(242, 255, 0, 0.9), 0 0 5px rgba(0, 242, 255, 0.5);
+            animation: pulse-critical 2s infinite alternate;
+        }
+
+        @keyframes pulse-critical {
+            0% { text-shadow: 0 0 10px rgba(242, 255, 0, 0.7), 0 0 5px rgba(0, 242, 255, 0.3); }
+            100% { text-shadow: 0 0 25px rgba(242, 255, 0, 1), 0 0 10px rgba(0, 242, 255, 0.8); }
+        }
+
+        .bg-terminal {
+            background-color: #1c232b;
+        }
+    </style>
+</head>
+<body class="font-body-rg text-body-rg h-screen overflow-hidden flex flex-col scanline-bg relative">
+<!-- TopAppBar (From JSON) -->
+<nav class="flex justify-between items-center w-full px-6 h-16 bg-[#10141a] dark:bg-[#10141a] docked full-width top-0 border-b border-[#00F2FF]/30 border-b-[1px] border-[#00F2FF]/20 z-50">
+<div class="font-['Space_Grotesk'] uppercase tracking-[0.2em] font-bold text-2xl font-black text-[#F2FF00] italic tracking-tighter">
+            ULEY-9
+        </div>
+<div class="flex items-center space-x-4">
+<span class="material-symbols-outlined text-[#00F2FF]/60 hover:text-[#00F2FF] hover:bg-[#00F2FF]/5 cursor-pointer p-2" data-icon="sensors">sensors</span>
+<span class="material-symbols-outlined text-[#00F2FF]/60 hover:text-[#00F2FF] hover:bg-[#00F2FF]/5 cursor-pointer p-2" data-icon="battery_charging_full">battery_charging_full</span>
+<span class="material-symbols-outlined text-[#00F2FF]/60 hover:text-[#00F2FF] hover:bg-[#00F2FF]/5 cursor-pointer p-2" data-icon="settings_input_component">settings_input_component</span>
+<div class="relative ml-4">
+<input class="bg-transparent border border-[#00F2FF]/30 text-[#00F2FF] px-3 py-1 font-code-sm text-code-sm focus:outline-none focus:border-[#00F2FF] w-48 placeholder-[#00F2FF]/30" placeholder="_SEARCH..." type="text"/>
+</div>
+</div>
+</nav>
+<div class="flex flex-1 overflow-hidden relative z-10">
+<!-- SideNavBar (From JSON) - Hidden on mobile -->
+<aside class="hidden md:flex flex-col h-full pt-4 bg-[#10141a]/95 backdrop-blur-md text-[#F2FF00] font-['Space_Grotesk'] text-[10px] font-bold tracking-widest text-lg font-black text-[#00F2FF] docked left-0 h-full border-r border-[#00F2FF]/20 w-64 border-r-[1px] border-[#00F2FF]/20">
+<div class="px-6 mb-8 mt-2">
+<div class="flex items-center gap-3 mb-2">
+<div class="w-10 h-10 rounded-none border border-[#F2FF00] p-1 relative overflow-hidden">
+<img alt="System Administrator Avatar" class="w-full h-full object-cover filter grayscale sepia hue-rotate-[180deg] saturate-[3]" data-alt="cyberpunk stylized human profile avatar with high contrast cyan and yellow lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDnjkXF-D6HZV3CjG0x9zpa3uACcmKH1sL4_QPKKvI8-IOSTzob2E_F4n99lz7OfhlwEBKdSR-Bfzym42j_-oLjcf-sY4mz33UZ2zDgxmRLc8y2d_B6X1LaAWjzbX6lfNTudUFI6Dt3GL4fb_AYhEfbp34YMTqPxNdwguCs2w7mQpjkn74mXgUfJ8Gtvd4WPeWqr-4746ykNKkUi532sMO-inV6wkKfAZW1v9OJsexH9xJNCdFl_nDGY2M7oHPOVYmZhQs-yvRQFQ"/>
+<div class="absolute inset-0 bg-[#00F2FF]/20 mix-blend-overlay"></div>
+</div>
+<div>
+<div class="text-[#F2FF00] tracking-wider text-xs">OPERATOR_01</div>
+<div class="text-[#00F2FF]/60 text-[8px] tracking-widest mt-1">STATUS: ENCRYPTED</div>
+</div>
+</div>
+<button class="w-full mt-4 bg-[#F2FF00] text-black font-label-caps text-label-caps py-2 hover:bg-white transition-colors uppercase tracking-[0.2em] relative group overflow-hidden">
+                    INITIALIZE_LINK
+                    <div class="absolute inset-0 bg-[#00F2FF]/20 translate-x-[-100%] group-hover:translate-x-0 transition-transform duration-300"></div>
+</button>
+</div>
+<nav class="flex-1 overflow-y-auto px-4 space-y-1 pb-20">
+<!-- Active Nav Item -->
+<a class="flex items-center gap-3 px-3 py-3 bg-[#F2FF00] text-black shadow-[0_0_15px_rgba(242,255,0,0.5)] transition-all duration-150 hover:translate-x-1 group" href="#">
+<span class="material-symbols-outlined text-sm" data-icon="person_bolt">bolt</span>
+<span class="font-label-caps text-[10px]">Agent 01 (Core)</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-3 text-[#00F2FF]/40 border-l-2 border-transparent hover:border-l-2 hover:border-[#00F2FF] hover:text-[#00F2FF] transition-all duration-150 hover:translate-x-1" href="#">
+<span class="material-symbols-outlined text-sm" data-icon="person_bolt">bolt</span>
+<span class="font-label-caps text-[10px]">Agent 02 (Coder)</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-3 text-[#00F2FF]/40 border-l-2 border-transparent hover:border-l-2 hover:border-[#00F2FF] hover:text-[#00F2FF] transition-all duration-150 hover:translate-x-1" href="#">
+<span class="material-symbols-outlined text-sm" data-icon="person_bolt">bolt</span>
+<span class="font-label-caps text-[10px]">Agent 03 (Architect)</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-3 text-[#00F2FF]/40 border-l-2 border-transparent hover:border-l-2 hover:border-[#00F2FF] hover:text-[#00F2FF] transition-all duration-150 hover:translate-x-1" href="#">
+<span class="material-symbols-outlined text-sm" data-icon="person_bolt">bolt</span>
+<span class="font-label-caps text-[10px]">Agent 04 (Security)</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-3 text-[#00F2FF]/40 border-l-2 border-transparent hover:border-l-2 hover:border-[#00F2FF] hover:text-[#00F2FF] transition-all duration-150 hover:translate-x-1" href="#">
+<span class="material-symbols-outlined text-sm" data-icon="person_bolt">bolt</span>
+<span class="font-label-caps text-[10px]">Agent 05 (ML_Eng)</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-3 text-[#00F2FF]/40 border-l-2 border-transparent hover:border-l-2 hover:border-[#00F2FF] hover:text-[#00F2FF] transition-all duration-150 hover:translate-x-1" href="#">
+<span class="material-symbols-outlined text-sm" data-icon="person_bolt">bolt</span>
+<span class="font-label-caps text-[10px]">Agent 06 (Pirate)</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-3 text-[#00F2FF]/40 border-l-2 border-transparent hover:border-l-2 hover:border-[#00F2FF] hover:text-[#00F2FF] transition-all duration-150 hover:translate-x-1" href="#">
+<span class="material-symbols-outlined text-sm" data-icon="person_bolt">bolt</span>
+<span class="font-label-caps text-[10px]">Agent 07 (Integrator)</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-3 text-[#00F2FF]/40 border-l-2 border-transparent hover:border-l-2 hover:border-[#00F2FF] hover:text-[#00F2FF] transition-all duration-150 hover:translate-x-1" href="#">
+<span class="material-symbols-outlined text-sm" data-icon="person_bolt">bolt</span>
+<span class="font-label-caps text-[10px]">Agent 08 (Optimizator)</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-3 text-[#00F2FF]/40 border-l-2 border-transparent hover:border-l-2 hover:border-[#00F2FF] hover:text-[#00F2FF] transition-all duration-150 hover:translate-x-1" href="#">
+<span class="material-symbols-outlined text-sm" data-icon="person_bolt">bolt</span>
+<span class="font-label-caps text-[10px]">Agent 09 (Tester)</span>
+</a>
+</nav>
+</aside>
+<!-- Main Content Area -->
+<main class="flex-1 overflow-y-auto p-4 md:p-6 lg:p-8 grid grid-cols-12 gap-4 lg:gap-6 pb-24 md:pb-8">
+<!-- Left Column: Voice Centerpiece & AI Brain -->
+<div class="col-span-12 lg:col-span-8 flex flex-col gap-6">
+<!-- Critical Metric Block -->
+<div class="hud-border-critical bg-[#1c232b]/90 p-4 md:p-6 flex flex-col md:flex-row items-center justify-between backdrop-blur-md relative overflow-hidden mb-2">
+<div class="absolute inset-0 bg-gradient-to-r from-[rgba(242,255,0,0.1)] to-transparent pointer-events-none"></div>
+<div class="flex items-center gap-4 z-10 mb-4 md:mb-0">
+<span class="material-symbols-outlined text-5xl text-[#F2FF00] glow-text-yellow animate-pulse" data-icon="warning">warning</span>
+<div>
+<div class="font-code-sm text-[10px] text-[#00F2FF] tracking-[0.3em] uppercase mb-1">SYSTEM ALERT</div>
+<h2 class="font-display-lg text-2xl md:text-3xl text-[#F2FF00] font-bold tracking-widest glow-text-critical uppercase m-0 leading-none">CORE TEMPERATURE: CRITICAL 88°C</h2>
+</div>
+</div>
+<div class="flex flex-col items-end z-10 w-full md:w-auto">
+<div class="flex items-center gap-2 mb-2 w-full justify-between md:justify-end">
+<span class="font-code-sm text-[10px] text-[#00F2FF]/80 uppercase tracking-widest">COOLING STATUS</span>
+<span class="font-label-caps text-[#F2FF00] text-xs bg-[#10141a] px-2 py-1 border border-[#F2FF00]/50">OVERLOAD</span>
+</div>
+<div class="w-full md:w-48 h-2 bg-[#10141a] border border-[#00F2FF]/30 relative overflow-hidden">
+<div class="absolute top-0 left-0 h-full bg-gradient-to-r from-[#00F2FF] to-[#F2FF00] w-[88%]"></div>
+</div>
+</div>
+</div>
+<!-- Voice Waveform Centerpiece -->
+<div class="hud-border bg-[#131408]/80 p-8 flex flex-col items-center justify-center min-h-[300px] relative overflow-hidden backdrop-blur-sm">
+<div class="absolute top-4 left-4 font-code-sm text-[#00F2FF]/60 text-[10px] tracking-widest uppercase">SYS.AUDIO.REC</div>
+<div class="absolute top-4 right-4 flex items-center gap-2">
+<div class="w-2 h-2 rounded-full bg-[#F2FF00] animate-pulse shadow-[0_0_8px_#F2FF00]"></div>
+<span class="font-label-caps text-[#F2FF00] text-[10px]">LIVE</span>
+</div>
+<div class="text-center z-10 w-full max-w-lg">
+<h2 class="font-display-lg text-display-lg text-[#F2FF00] glow-text-yellow uppercase tracking-widest mb-8">ШЕФ: МИКРОФОН ON</h2>
+<!-- Simulated Waveform -->
+<div class="flex items-center justify-center gap-1 h-32 w-full px-4">
+<!-- Left half (Cyan leaning) -->
+<div class="w-2 bg-[#00F2FF] h-4 opacity-50"></div>
+<div class="w-2 bg-[#00F2FF] h-8 opacity-60"></div>
+<div class="w-2 bg-[#00F2FF] h-16 opacity-70"></div>
+<div class="w-2 bg-[#00F2FF] h-10 opacity-80"></div>
+<div class="w-2 bg-[#00F2FF] h-24 opacity-90"></div>
+<div class="w-2 bg-gradient-to-b from-[#00F2FF] to-[#F2FF00] h-32 shadow-[0_0_15px_#00F2FF]"></div>
+<!-- Center Peak (Mixed) -->
+<div class="w-3 bg-white h-full shadow-[0_0_20px_white]"></div>
+<!-- Right half (Yellow leaning) -->
+<div class="w-2 bg-gradient-to-b from-[#F2FF00] to-[#00F2FF] h-28 shadow-[0_0_15px_#F2FF00]"></div>
+<div class="w-2 bg-[#F2FF00] h-20 opacity-90"></div>
+<div class="w-2 bg-[#F2FF00] h-12 opacity-80"></div>
+<div class="w-2 bg-[#F2FF00] h-16 opacity-70"></div>
+<div class="w-2 bg-[#F2FF00] h-6 opacity-60"></div>
+<div class="w-2 bg-[#F2FF00] h-4 opacity-50"></div>
+</div>
+</div>
+<div class="absolute bottom-4 left-4 right-4 flex justify-between items-end">
+<div class="font-code-sm text-[10px] text-[#00F2FF]/40">FREQ: 44.1KHZ | CH: 2</div>
+<div class="font-code-sm text-[10px] text-[#00F2FF]/40">BUFFER: STABLE</div>
+</div>
+</div>
+<!-- Quick Launch Grid -->
+<div>
+<h3 class="font-label-caps text-[#00F2FF] mb-3 flex items-center gap-2 text-xs">
+<span class="material-symbols-outlined text-[14px]" data-icon="rocket_launch">rocket_launch</span>
+                        QUICK LAUNCH VECTORS
+                    </h3>
+<div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+<!-- Program Card 1 -->
+<div class="hud-border bg-bg-terminal p-4 flex flex-col items-center justify-center gap-3 cursor-pointer group hover:bg-[#00F2FF]/5 transition-colors">
+<span class="material-symbols-outlined text-[#F2FF00] text-3xl group-hover:scale-110 transition-transform glow-text-yellow" data-icon="polyline">polyline</span>
+<span class="font-code-sm text-xs text-[#00F2FF] tracking-wider uppercase">Stitch</span>
+</div>
+<!-- Program Card 2 -->
+<div class="hud-border bg-bg-terminal p-4 flex flex-col items-center justify-center gap-3 cursor-pointer group hover:bg-[#00F2FF]/5 transition-colors">
+<span class="material-symbols-outlined text-[#F2FF00] text-3xl group-hover:scale-110 transition-transform glow-text-yellow" data-icon="language">language</span>
+<span class="font-code-sm text-xs text-[#00F2FF] tracking-wider uppercase">Antigravity</span>
+</div>
+<!-- Program Card 3 -->
+<div class="hud-border bg-bg-terminal p-4 flex flex-col items-center justify-center gap-3 cursor-pointer group hover:bg-[#00F2FF]/5 transition-colors">
+<span class="material-symbols-outlined text-[#F2FF00] text-3xl group-hover:scale-110 transition-transform glow-text-yellow" data-icon="webhook">webhook</span>
+<span class="font-code-sm text-xs text-[#00F2FF] tracking-wider uppercase">NestJS</span>
+</div>
+<!-- Program Card 4 -->
+<div class="hud-border bg-bg-terminal p-4 flex flex-col items-center justify-center gap-3 cursor-pointer group hover:bg-[#00F2FF]/5 transition-colors">
+<span class="material-symbols-outlined text-[#F2FF00] text-3xl group-hover:scale-110 transition-transform glow-text-yellow" data-icon="directions_boat">directions_boat</span>
+<span class="font-code-sm text-xs text-[#00F2FF] tracking-wider uppercase">Portainer</span>
+</div>
+</div>
+</div>
+<!-- Footer Integrations / AI Brain -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-auto">
+<div class="hud-border bg-[#131408]/60 p-3 flex items-center justify-between">
+<span class="font-code-sm text-[10px] text-[#00F2FF]/60 uppercase">E-COMM NODE</span>
+<span class="font-label-caps text-[#F2FF00] text-xs">WOO_COMMERCE</span>
+</div>
+<div class="hud-border bg-[#131408]/60 p-3 flex items-center justify-between">
+<span class="font-code-sm text-[10px] text-[#00F2FF]/60 uppercase">MOBILE NODE</span>
+<span class="font-label-caps text-[#F2FF00] text-xs">FLUTTER_SDK</span>
+</div>
+<div class="hud-border-yellow bg-[#1c232b] p-3 flex items-center justify-between col-span-1 md:col-span-1 border border-[#F2FF00]/40">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[#00F2FF] text-xl glow-text-cyan" data-icon="psychology">psychology</span>
+<div class="flex flex-col">
+<span class="font-label-caps text-[#F2FF00] text-[10px] leading-tight">AI BRAIN</span>
+<span class="font-code-sm text-[#00F2FF] text-[8px] leading-tight">LOCAL ACTIVE (LLAMA 3)</span>
+</div>
+</div>
+<div class="w-1.5 h-1.5 rounded-none bg-[#00F2FF] shadow-[0_0_5px_#00F2FF]"></div>
+</div>
+</div>
+</div>
+<!-- Right Column: System Terminal -->
+<div class="col-span-12 lg:col-span-4 flex flex-col h-[500px] lg:h-auto">
+<div class="hud-border bg-[#0e0f04] h-full flex flex-col overflow-hidden">
+<!-- Terminal Header -->
+<div class="border-b border-[#00F2FF]/20 p-3 flex justify-between items-center bg-[#131408]">
+<span class="font-label-caps text-[#00F2FF] text-[10px] tracking-widest flex items-center gap-2">
+<span class="material-symbols-outlined text-[14px]" data-icon="terminal">terminal</span>
+                            SYS_LOG.EXE
+                        </span>
+<div class="flex items-center gap-2 border border-green-500/30 px-2 py-0.5 bg-green-500/5">
+<div class="w-2 h-2 rounded-full bg-green-500 animate-pulse shadow-[0_0_8px_rgba(34,197,94,0.6)]"></div>
+<span class="font-code-sm text-[9px] text-green-400 tracking-wider">OFFLINE AUTONOMOUS</span>
+</div>
+</div>
+<!-- Terminal Content (Scrolling Text) -->
+<div class="p-4 font-code-sm text-code-sm text-[#c8c8ab]/70 overflow-y-auto flex-1 space-y-1.5 flex flex-col justify-end pb-4">
+<div class="text-[#00F2FF]/50 text-[10px] mb-4">/// INITIALIZING KERNEL ULEY-9.v4.0.2</div>
+<div>&gt; Loading agent modules... <span class="text-green-400">[OK]</span></div>
+<div>&gt; Establishing local LLM bridge (port 11434)... <span class="text-green-400">[OK]</span></div>
+<div>&gt; Verifying container integrity... <span class="text-[#F2FF00]">[WARN: Portainer out of sync]</span></div>
+<div>&gt; Syncing WooCommerce hooks... <span class="text-green-400">[OK]</span></div>
+<div class="text-[#00F2FF]">&gt; Audio interface attached. Listening...</div>
+<div>&gt; Analyzing ambient noise...</div>
+<div>&gt; Agent 03 (Architect) spawned child process #4029.</div>
+<div>&gt; Agent 07 (Integrator) requesting DB access. <span class="text-green-400">[GRANTED]</span></div>
+<div>&gt; ...</div>
+<div>&gt; User command recognized. Routing to Core.</div>
+<div class="text-[#F2FF00] font-bold mt-2">&gt; WAITING FOR INPUT_</div>
+</div>
+</div>
+</div>
+</main>
+</div>
+<!-- BottomNavBar (From JSON) - Mobile Only -->
+<nav class="md:hidden fixed bottom-0 w-full border-t border-[#F2FF00]/20 border-t-[1px] border-[#F2FF00]/30 fixed bottom-0 left-0 w-full z-50 flex justify-around items-center h-14 bg-black/80 border-t border-[#F2FF00]/40 font-['Space_Grotesk'] text-[9px] uppercase font-bold bg-[#10141a]">
+<!-- Active Item -->
+<a class="flex flex-col items-center justify-center text-[#F2FF00] scale-110" href="#">
+<span class="material-symbols-outlined mb-1" data-icon="hub">hub</span>
+<span>CORE_LINK</span>
+</a>
+<a class="flex flex-col items-center justify-center text-[#00F2FF]/40 hover:text-[#F2FF00] transition-colors" href="#">
+<span class="material-symbols-outlined mb-1" data-icon="analytics">analytics</span>
+<span>DATABASE</span>
+</a>
+<a class="flex flex-col items-center justify-center text-[#00F2FF]/40 hover:text-[#F2FF00] transition-colors" href="#">
+<span class="material-symbols-outlined mb-1" data-icon="lock">lock</span>
+<span>ENCRYPT</span>
+</a>
+<a class="flex flex-col items-center justify-center text-[#00F2FF]/40 hover:text-[#F2FF00] transition-colors" href="#">
+<span class="material-symbols-outlined mb-1" data-icon="key">key</span>
+<span>DECRYPT</span>
+</a>
+</nav>
+</body></html>

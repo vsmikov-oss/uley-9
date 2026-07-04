@@ -1,0 +1,1431 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ULEY-9 // NEST</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Space+Grotesk:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background-color:#080301;background-image:radial-gradient(circle at center,rgba(255,100,0,0.1) 0%,transparent 80%);color:#c8d6e5;font-family:'Space Grotesk',sans-serif;height:100vh;display:flex;flex-direction:column;overflow:hidden}
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-thumb{background:rgba(0,255,255,0.2)}
+.mono{font-family:'JetBrains Mono',monospace}
+
+/* HEADER */
+.top-bar{height:48px;background:#060d18;border-bottom:1px solid #0ff2;display:flex;align-items:center;justify-content:space-between;padding:0 16px;flex-shrink:0}
+.top-bar .logo{font-size:20px;font-weight:800;letter-spacing:4px;color:#0ff;text-shadow:0 0 10px #0ff4}
+.top-bar .meta{font-size:10px;color:#0ff8;letter-spacing:2px}
+.voice-controls{display:flex;align-items:center;gap:12px}
+.voice-controls select,.voice-controls input{background:#0a1628;border:1px solid #0ff3;color:#0ff;font-size:10px;padding:2px 6px;border-radius:2px;max-width:150px;}
+.voice-controls label{font-size:9px;color:#fff6;letter-spacing:1px}
+.mic-indicator{display:flex;align-items:center;gap:6px;padding:4px 10px;border:1px solid #0ff3;font-size:10px;color:#0ff;cursor:pointer;transition:all .2s}
+.mic-indicator:hover,.mic-indicator.active{background:#0ff;color:#000;border-color:#0ff}
+.core-btn{background:#0ff;color:#000;font-weight:800;font-size:10px;padding:6px 16px;border:none;cursor:pointer;letter-spacing:2px}
+.litellm-badge{font-size:9px;color:#0f0;letter-spacing:1px}
+
+/* MAIN LAYOUT */
+.main{flex:1;display:flex;overflow:hidden}
+
+/* LEFT SIDEBAR - AGENTS */
+.sidebar-left{width:280px;border-right:1px solid #0ff1;overflow-y:auto;background:#050c16;flex-shrink:0}
+.sidebar-left .section-label{font-size:9px;color:#0ff6;letter-spacing:3px;padding:12px 12px 8px}
+.agent-card{display:flex;gap:10px;padding:10px 12px;border-bottom:1px solid rgba(0,255,255,0.03);cursor:pointer;transition:all .15s}
+.agent-card:hover{background:rgba(0,255,255,0.03)}
+.agent-card.active{background:rgba(0,255,255,0.08);border-left:3px solid #0ff}
+.agent-avatar{width:48px;height:48px;border-radius:4px;border:1px solid #0ff3;background:#0a1628;object-fit:cover;flex-shrink:0}
+.agent-info{flex:1;min-width:0}
+.agent-name{font-size:13px;font-weight:700;color:#e8f0fe;display:flex;align-items:center;gap:6px}
+.agent-name .badge{font-size:8px;background:rgba(0,255,0,0.2);color:#0f0;padding:1px 5px;border-radius:2px;letter-spacing:1px}
+.agent-role{font-size:10px;color:#fff5;margin:2px 0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.agent-tags{display:flex;flex-wrap:wrap;gap:3px}
+.agent-tags span{font-size:8px;background:rgba(0,255,255,0.06);color:#0ff;padding:1px 5px;border-radius:2px}
+
+/* CENTER - CHAT */
+.chat-area{flex:1;display:flex;flex-direction:column;background:#040a14;position:relative;}
+.chat-header{height:40px;border-bottom:1px solid #0ff1;display:flex;align-items:center;padding:0 16px;gap:8px;flex-shrink:0}
+.chat-header .uplink{font-size:11px;color:#0ff}
+.chat-header .agent-label{font-size:13px;font-weight:700;color:#f4d03f}
+.chat-header .right-meta{margin-left:auto;font-size:9px;color:#fff4;letter-spacing:1px}
+.chat-messages{flex:1;overflow-y:auto;padding:16px}
+.msg{margin-bottom:16px}
+.msg .sender{font-size:11px;font-weight:700;margin-bottom:4px;letter-spacing:1px}
+.msg .sender.user{color:#0ff}
+.msg .sender.bot{color:#f4d03f}
+.msg .sender.system{color:#ff4757}
+.msg .text{font-size:13px;line-height:1.6;color:#c8d6e5}
+.msg .tts-btn{display:inline-flex;align-items:center;gap:4px;margin-top:6px;padding:4px 10px;background:rgba(0,255,255,0.08);border:1px solid rgba(0,255,255,0.2);color:#0ff;font-size:10px;cursor:pointer;border-radius:2px;transition:all .2s}
+.msg .tts-btn:hover{background:#0ff;color:#000}
+.chat-input-area{border-top:1px solid #0ff1;padding:12px 16px;display:flex;align-items:center;gap:8px;flex-shrink:0}
+.chat-input-area .mic-btn{width:36px;height:36px;border-radius:50%;border:1px solid #0ff3;background:transparent;color:#0ff;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s}
+.chat-input-area .mic-btn:hover,.chat-input-area .mic-btn.active{background:#f00;border-color:#f00;color:#fff}
+.chat-input-area input{flex:1;background:#0a1628;border:1px solid #0ff2;color:#e8f0fe;padding:8px 12px;font-size:13px;outline:none;font-family:'Space Grotesk'}
+.chat-input-area input:focus{border-color:#0ff}
+.chat-input-area .cmd-btns{display:flex;gap:6px}
+.cmd-btn{padding:6px 14px;font-size:10px;font-weight:700;letter-spacing:1px;border:1px solid;cursor:pointer;transition:all .15s}
+.cmd-btn.silence{background:transparent;border-color:#0ff3;color:#0ff}.cmd-btn.silence:hover{background:#0ff;color:#000}
+.cmd-btn.reset{background:transparent;border-color:#f003;color:#f00}.cmd-btn.reset:hover{background:#f00;color:#fff}
+.cmd-btn.execute{background:#0ff;border-color:#0ff;color:#000;font-weight:800}.cmd-btn.execute:hover{background:#fff}
+
+/* TOGGLE SWITCHES */
+input:checked + .slider{background-color:#0ff3;}
+input:checked + .slider:before{transform:translateX(20px);background-color:#0ff;box-shadow:0 0 5px #0ff;}
+.close-settings{margin-top:20px;width:100%;padding:10px;background:#0ff;color:#000;border:none;font-weight:800;cursor:pointer;}
+.close-settings:hover{background:#fff;}
+.key-status{font-size:16px;margin-left:auto;padding:0 8px;}
+.tiny-btn{background:#0ff2;border:1px solid #0ff4;color:#0ff;font-size:10px;padding:2px 8px;cursor:pointer;font-family:'JetBrains Mono'}
+.tiny-btn:hover{background:#0ff4;}
+
+/* RIGHT SIDEBAR */
+.sidebar-right{width:280px;border-left:1px solid #0ff1;background:#050c16;overflow-y:auto;flex-shrink:0;padding:16px;display:flex;flex-direction:column;gap:24px}
+.sidebar-right .section-label{font-size:10px;color:#0ff6;letter-spacing:3px;margin-bottom:12px;border-bottom:1px solid #0ff2;padding-bottom:4px;font-weight:800}
+.quick-link{display:block;padding:8px 10px;font-size:12px;color:#0ff;border:1px solid #0ff1;cursor:pointer;transition:all .15s;text-decoration:none;margin-bottom:6px;background:rgba(0,255,255,0.03);font-family:'JetBrains Mono'}
+.quick-link:hover{background:#0ff2;border-color:#0ff;transform:translateX(5px)}
+.hive-status{padding:12px;border:1px solid #0ff2;font-size:10px;color:#fff8;line-height:1.8;background:rgba(0,0,0,0.3)}
+.hive-status .title{color:#f4d03f;font-weight:800;font-size:12px;margin-bottom:10px;letter-spacing:1px}
+.hive-status .val{color:#0f0;font-weight:800}
+.ql-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.ql-grid .quick-link{font-size:10px;padding:5px 8px;margin-bottom:0}
+.cam-modal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.9);z-index:999;justify-content:center;align-items:center;flex-direction:column}
+.cam-modal.show{display:flex}
+.cam-modal video{max-width:90vw;max-height:80vh;border-radius:8px;border:1px solid #0ff3}
+.cam-modal .cam-close{position:absolute;top:16px;right:24px;color:#0ff;font-size:24px;cursor:pointer;background:rgba(0,0,0,0.5);border:1px solid #0ff2;padding:8px 16px;border-radius:4px}
+.cam-modal .cam-ip-input{padding:8px 12px;background:#0a1628;border:1px solid #0ff3;color:#0ff;font-size:13px;width:300px;margin-bottom:10px;text-align:center}
+.hive-stat-row{display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px solid #0ff08}
+.hive-stat-row .sl{color:#6b8aaa}
+.hive-stat-row .sv{color:#0ff;font-weight:500}
+.cam-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+.cam-card{background:rgba(0,0,0,0.3);border:1px solid #0ff2;border-radius:4px;padding:8px;text-align:center;cursor:pointer;transition:.2s}
+.cam-card:hover{border-color:#0ff;background:rgba(0,255,255,0.05)}
+.cam-card .cam-name{font-size:10px;color:#0ff;margin-bottom:4px}
+.cam-card .cam-status{font-size:8px;color:#6b8aaa}
+
+/* API GATEWAY */
+.api-gateway{display:flex;flex-direction:column;gap:8px}
+.api-gateway .title{color:#0ff;font-weight:800;font-size:11px;letter-spacing:2px;margin-bottom:8px}
+.api-item{display:flex;justify-content:space-between;align-items:center;font-size:10px;padding:8px;background:#0a1628;border:1px solid #0ff2;transition:all .2s}
+.api-item:hover{border-color:#0ff;background:rgba(0,255,255,0.03)}
+.api-item .name{color:#e8f0fe;font-family:'JetBrains Mono'}
+.api-item .badge{padding:2px 6px;border-radius:2px;letter-spacing:1px;font-weight:800;font-size:9px}
+
+/* MODALS */
+.settings-panel {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(0, 5, 10, 0.95);
+    -webkit-backdrop-filter: blur(15px);
+    backdrop-filter: blur(15px);
+    z-index: 99999;
+    align-items: center;
+    justify-content: center;
+}
+.settings-panel.open { display: flex; }
+.settings-box {
+    background: #060d18;
+    border: 1px solid #0ff5;
+    padding: 30px;
+    width: 900px;
+    max-width: 95vw;
+    height: 85vh;
+    border-radius: 4px;
+    box-shadow: 0 0 100px rgba(0,255,255,0.1);
+    display: flex;
+    flex-direction: column;
+}
+.settings-content-scroll {
+    flex: 1;
+    overflow-y: auto !important;
+    padding-right: 15px;
+    margin-top: 15px;
+}
+.settings-title {
+    color: #0ff;
+    font-size: 18px;
+    font-weight: 900;
+    letter-spacing: 4px;
+    margin-bottom: 15px;
+    text-align: left;
+    border-bottom: 1px solid #0ff2;
+    padding-bottom: 10px;
+}
+.tab-content {
+    display: none;
+    flex-direction: column;
+    height: 100%;
+}
+.tab-content.active { display: flex; }
+.gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+}
+.gallery-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 10px;
+    background: rgba(0, 242, 255, 0.05);
+    border: 1px solid #0ff2;
+    border-radius: 2px;
+    font-size: 11px;
+    color: #e8f0fe;
+    cursor: pointer;
+    transition: all .15s;
+    overflow: hidden;
+    white-space: nowrap;
+}
+.gallery-item:hover { background: rgba(0, 242, 255, 0.2); border-color: #0ff; transform: translateY(-2px); }
+.gallery-item input { cursor: pointer; }
+.gallery-item .name { text-overflow: ellipsis; overflow: hidden; }
+
+.badge.free{color:#0f0;background:rgba(0,255,0,0.13);}
+.badge.paid{color:#f4d03f;background:rgba(244,208,63,0.13);}
+.badge.limit{color:#ff4757;background:rgba(255,71,87,0.13);}
+@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+/* EXTRACTED INLINE STYLES */
+.inline-style-1 { padding:8px 16px; font-size:10px; cursor:pointer; color:#0ff; border-bottom:2px solid #0ff; }
+.inline-style-2 { color:#00daf8; border-color:rgba(0,218,248,0.27) }
+.inline-style-3 { color:#0ff }
+.inline-style-4 { font-size:9px;color:#fff3 }
+.inline-style-5 { width:50px; background:#0a1628; border:1px solid #0ff3; color:#0ff; font-family:'JetBrains Mono'; text-align:center; }
+.inline-style-6 { flex:1; text-align:center; margin:0 }
+.inline-style-7 { color:#00ffcc; border-color:rgba(0,255,204,0.27) }
+.inline-style-8 { color:#0f0 }
+.inline-style-9 { display:flex; gap:10px; margin-bottom:10px; border-bottom:1px solid #0ff2; flex-shrink:0; }
+.inline-style-10 { color:#f4d03f; border-color:rgba(244,208,63,0.27) }
+.inline-style-11 { margin:0 }
+.inline-style-12 { font-size:10px; color:#0ff; }
+.inline-style-13 { color:#ff9900; border-color:rgba(255,153,0,0.27) }
+.inline-style-14 { position:absolute; bottom:10px; font-size:9px; }
+.inline-style-15 { margin-top:15px; display:flex; gap:8px; flex-shrink:0; }
+.inline-style-16 { color:#0ff; font-family:'JetBrains Mono'; font-size:12px; grid-column: 1/-1; text-align:center; padding:40px; }
+.inline-style-17 { display:flex; flex-direction:column; gap:20px; }
+.inline-style-18 { flex:1; overflow-y:auto; padding-right:5px; }
+.inline-style-19 { width:100%; height:120px; background:#000; border:1px solid #0ff2; position:relative; overflow:hidden; }
+.inline-style-20 { font-size:10px; color:#0f0; }
+.inline-style-21 { display:none; }
+.inline-style-22 { font-size:10px; color:#fff5; margin-bottom:10px; font-family:'JetBrains Mono' }
+.inline-style-23 { flex-direction:column; align-items:flex-start; gap:5px; }
+.inline-style-24 { width:100%; background:#0a1628; border:1px solid #0ff3; color:#0ff; padding:5px; }
+.inline-style-25 { display:flex;align-items:center;gap:4px;cursor:pointer;background:#0a1628;border:1px solid #0ff3;padding:2px 6px;color:#0ff;border-radius:2px }
+.inline-style-26 { color:#fff2; font-size:10px; text-align:center; margin-top:20px; }
+.inline-style-27 { position:absolute; top:5px; left:5px; font-size:8px; color:#0f0; z-index:2; }
+.inline-style-28 { color:red; grid-column:1/-1; text-align:center; }
+.inline-style-29 { flex:1; text-align:center; margin:0; color:#f4d03f; border-color:rgba(244,208,63,0.2) }
+.inline-style-30 { font-size:48px; opacity:0.1; }
+.inline-style-31 { color:#0f0;font-size:14px }
+.inline-style-32 { padding-bottom: 15px; border-bottom: 1px solid #0ff2; height: 350px; display: flex; flex-direction: column; }
+.inline-style-33 { width: 100%; background: #0a1628; border: 1px solid #0ff3; color: #0ff; padding: 12px; font-family: 'JetBrains Mono'; font-size: 14px; outline:none; }
+.inline-style-34 { width:60px }
+.inline-style-35 { margin-top: 20px; flex-shrink: 0; }
+.inline-style-36 { display:flex;align-items:center;gap:12px }
+.inline-style-37 { width: 1000px; max-width: 95vw; }
+.inline-style-38 { width:100%; height:100%; display:flex; align-items:center; justify-content:center; color:#fff2; font-size:10px; }
+.inline-style-39 { font-size:16px }
+.inline-style-40 { text-align:center;color:#fff2;font-size:10px;margin-top:40px }
+.inline-style-41 { padding:8px 16px; font-size:10px; cursor:pointer; color:#fff5; }
+.inline-style-42 { display:flex;align-items:center;gap:16px }
+.inline-style-43 { flex-shrink: 0; margin-bottom: 10px; }
+.inline-style-44 { display:flex;align-items:center;justify-content:center;font-size:24px }
+.inline-style-45 { font-size:11px; color:#fff8; margin-bottom:10px; }
+.project-card{background:#0a1628;border:1px solid #0ff2;border-radius:4px;padding:8px;margin-bottom:6px;cursor:pointer;transition:all .15s}
+.project-card:hover{border-color:#0ff;background:rgba(0,255,255,0.04);transform:translateX(3px)}
+.project-card .pname{color:#0ff;font-weight:700;font-size:11px;font-family:'JetBrains Mono'}
+.project-card .pmeta{font-size:8px;color:#6b8aaa;margin-top:2px}
+.project-card .pactions{display:flex;gap:4px;margin-top:4px;flex-wrap:wrap}
+.project-card .pactions .pbtn{padding:2px 6px;font-size:8px;background:transparent;border:1px solid #0ff3;color:#0ff;cursor:pointer;border-radius:2px;font-family:'JetBrains Mono';transition:all .1s}
+.project-card .pactions .pbtn:hover{background:#0ff;color:#000}
+.project-card .pactions .pbtn.del{color:#f44;border-color:#f448}
+.project-card .pactions .pbtn.del:hover{background:#f44;color:#fff}
+.project-card .pactions .pbtn.zip{color:#0f0;border-color:#0f08}
+.project-card .pactions .pbtn.zip:hover{background:#0f0;color:#000}
+.project-files{display:none;margin-top:4px;font-size:9px;background:#040a14;border:1px solid #0ff1;padding:4px;max-height:150px;overflow-y:auto;font-family:'JetBrains Mono'}
+.project-files a{color:#0ff;text-decoration:none;display:block;padding:1px 4px}
+.project-files a:hover{background:rgba(0,255,255,0.08)}
+.project-files .fsize{color:#6b8aaa;float:right}
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="top-bar">
+    <div class="inline-style-42">
+        <div class="logo">ULEY-9 // NEST // UPDATED</div>
+        <span class="meta mono">SYSTEM_OS: v4.2.0 // KINETIC_SYNC: ACTIVE</span>
+    </div>
+    <div class="voice-controls">
+        <label>VOICE:</label>
+        <select id="voice-select" title="Выбор голоса для озвучки"></select>
+        <label>VOL:</label><input type="range" id="vol-slider" min="0" max="100" value="80" class="inline-style-34" title="Громкость">
+        <label>SPD:</label><input type="range" id="speed-slider" min="50" max="200" value="110" class="inline-style-34" title="Скорость речи">
+        <label title="Авто-озвучка ответов (TTS)" class="inline-style-25">
+            <input type="checkbox" id="auto-tts" class="inline-style-11"> AUTO-TTS
+        </label>
+        <div class="mic-indicator" id="sync-btn" onclick="syncSession()">
+            <span class="material-symbols-outlined inline-style-39">sync</span> SYNC
+        </div>
+        <div class="mic-indicator" id="mic-btn" onclick="toggleMic()">
+            <span class="material-symbols-outlined inline-style-39">mic</span> MIC
+        </div>
+        <div class="litellm-badge" id="api-status">SWARM: ONLINE</div>
+    </div>
+    <div class="inline-style-36">
+        <button class="core-btn" onclick="toggleSettings()">⚙ CORE</button>
+        <div><span class="litellm-badge mono">UPLINK: 192.168.0.93</span><br><span class="litellm-badge mono">LITELLM_ACTIVE</span></div>
+    </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+    <!-- LEFT: AGENTS -->
+    <div class="sidebar-left">
+        <div class="section-label">>> AVAILABLE_UNITS</div>
+        <div id="agent-list"></div>
+    </div>
+
+    <!-- CENTER: CHAT -->
+    <div class="chat-area">
+        <div class="chat-header">
+            <span class="inline-style-31">●</span>
+            <span class="uplink mono">UPLINK_</span>
+            <span class="agent-label" id="chat-agent-name">👑 BEE-QUEEN</span>
+            <span class="right-meta mono">BUF_SIZE: 4096KB &nbsp; LATENCY: 42ms</span>
+        </div>
+        
+        <div class="chat-messages" id="chat-window">
+            <div class="inline-style-40">-- ENCRYPTED_CHANNEL_OPEN --</div>
+        </div>
+
+        <div class="chat-input-area">
+            <button class="mic-btn" id="input-mic" onclick="toggleMic()">🎤</button>
+            <input type="text" id="user-input" placeholder="ENTER COMMAND FOR THE SWARM..." autocomplete="off" title="Введите команду для роя">
+            <span class="mono inline-style-4">CMD_INPUT_CH</span>
+            <div class="cmd-btns">
+                <button class="cmd-btn silence" onclick="speechSynthesis.cancel()">⊘ SILENCE</button>
+                <button class="cmd-btn reset" onclick="resetChat()">■ RESET</button>
+                <button class="cmd-btn execute" onclick="sendMessage()">EXECUTE</button>
+            </div>
+        </div>
+
+        <!-- SETTINGS MODAL -->
+        <div class="settings-panel" id="settings-panel">
+            <div class="settings-box inline-style-37">
+                <div class="settings-title">HIVE COMMAND CENTER // SETTINGS</div>
+                
+                <div class="inline-style-9">
+                    <div class="tab active" onclick="switchTab('tab-general')" id="btn-tab-general" class="inline-style-1">GENERAL</div>
+                    <div class="tab" onclick="switchTab('tab-knowledge')" id="btn-tab-knowledge" class="inline-style-41">KNOWLEDGE</div>
+                    <div class="tab" onclick="switchTab('tab-skills')" id="btn-tab-skills" class="inline-style-41">SKILLS</div>
+                    <div class="tab" onclick="switchTab('tab-api')" id="btn-tab-api" class="inline-style-41">API KEYS</div>
+                    <div class="tab" onclick="switchTab('tab-projects')" id="btn-tab-projects" class="inline-style-41">PROJECTS</div>
+                    <div class="tab" onclick="switchTab('tab-mcptools')" id="btn-tab-mcptools" class="inline-style-41">MCP TOOLS</div>
+                </div>
+
+                <div class="settings-content-scroll">
+                    <!-- TAB: GENERAL -->
+                    <div id="tab-general" class="tab-content">
+                        <div class="settings-row">
+                            <label>Авто-отправка после диктовки</label>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="auto-send" checked>
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                        <div class="settings-row">
+                            <label>Пауза тишины микрофона (сек)</label>
+                            <input type="number" id="silence-delay" value="3" min="1" max="10" class="inline-style-5">
+                        </div>
+                    </div>
+
+                    <!-- TAB: KNOWLEDGE -->
+                    <div id="tab-knowledge" class="tab-content inline-style-21">
+                        <div class="inline-style-45">ВЕКТОРНЫЕ БАЗЫ ЗНАНИЙ (RAG):</div>
+                        <div class="api-item"><input type="checkbox" checked> <span class="name">ULEY_DOCS_2024</span></div>
+                        <div class="api-item"><input type="checkbox" checked> <span class="name">WP_ELEMENTOR_GUIDE</span></div>
+                        <div class="api-item"><input type="checkbox"> <span class="name">CUSTOM_CODE_SNIPPETS</span></div>
+                    </div>
+
+                    <!-- TAB: SKILLS -->
+                    <div id="tab-skills" class="tab-content inline-style-21">
+                        <div class="inline-style-45">ДОСТУПНЫЕ MCP НАВЫКИ:</div>
+                        <div class="api-item"><input type="checkbox" checked> <span class="name">WORDPRESS_BRIDGE</span> <span class="badge paid">ACTIVE</span></div>
+                        <div class="api-item"><input type="checkbox" checked> <span class="name">SEO_ANALYZER</span> <span class="badge paid">ACTIVE</span></div>
+                        <div class="api-item"><input type="checkbox"> <span class="name">WOO_COMMERCE_MANAGER</span> <span class="badge free">MCP</span></div>
+                    </div>
+
+                    <!-- TAB: API KEYS -->
+                    <div id="tab-api" class="tab-content inline-style-21">
+                        <div class="inline-style-45">ВНЕШНИЕ API КЛЮЧИ (прокси):</div>
+                        <div class="settings-row inline-style-23" data-provider="mistral">
+                            <label class="inline-style-12">MISTRAL_API_KEY</label>
+                            <input type="password" id="key-mistral" class="inline-style-24 api-key-input">
+                            <span class="key-status" id="status-mistral"></span>
+                            <button class="tiny-btn" onclick="testKey('mistral')">TEST</button>
+                        </div>
+                        <div class="settings-row inline-style-23" data-provider="gemini">
+                            <label class="inline-style-20">GEMINI_PRO_KEY</label>
+                            <input type="password" id="key-gemini" class="inline-style-24 api-key-input">
+                            <span class="key-status" id="status-gemini"></span>
+                            <button class="tiny-btn" onclick="testKey('gemini')">TEST</button>
+                        </div>
+                        <div class="settings-row inline-style-23" data-provider="deepseek">
+                            <label class="inline-style-20">DEEPSEEK_API_KEY</label>
+                            <input type="password" id="key-deepseek" class="inline-style-24 api-key-input">
+                            <span class="key-status" id="status-deepseek"></span>
+                            <button class="tiny-btn" onclick="testKey('deepseek')">TEST</button>
+                        </div>
+                        <div class="settings-row inline-style-23" data-provider="openai">
+                            <label class="inline-style-20">OPENAI_API_KEY</label>
+                            <input type="password" id="key-openai" class="inline-style-24 api-key-input">
+                            <span class="key-status" id="status-openai"></span>
+                            <button class="tiny-btn" onclick="testKey('openai')">TEST</button>
+                        </div>
+                    </div>
+
+                    <!-- TAB: HIVE -->
+                    <div id="tab-hive" class="tab-content" style="flex-direction:column;gap:10px;padding:8px">
+                        <div class="inline-style-45">HIVE LIVE STATUS</div>
+                        <div id="hive-tab-content" style="font-size:11px;line-height:1.8">
+                            <div style="text-align:center;color:#6b8aaa">Loading hive status...</div>
+                        </div>
+                        <div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:4px">
+                            <button class="tiny-btn" onclick="refreshHiveTab()">⟳ REFRESH</button>
+                            <button class="tiny-btn" onclick="runHiveReportFromNest()">📋 HIVE AUDIT</button>
+                            <button class="tiny-btn" onclick="generateHiveImageFromNest()">🎨 GENERATE VISUAL</button>
+                            <button class="tiny-btn" onclick="openCameraModal()">📷 CAMERA</button>
+                        </div>
+                        <div id="hive-tab-image" style="margin-top:6px;text-align:center">
+                            <img id="hive-tab-img" src="" style="max-width:100%;max-height:180px;border-radius:6px;border:1px solid #0ff2;display:none">
+                        </div>
+                    </div>
+
+                    <!-- TAB: PROJECTS -->
+                    <div id="tab-projects" class="tab-content inline-style-21" style="flex-direction:column;gap:8px;">
+                        <div class="inline-style-45">PROJECTS — ГОТОВЫЕ ПРОЕКТЫ ИЗ SANDBOX</div>
+                        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+                            <button class="tiny-btn" onclick="refreshProjectsTab()">⟳ REFRESH LIST</button>
+                            <span style="font-size:10px;color:#6b8aaa">Собрать проект:</span>
+                            <input type="text" id="build-jobid" placeholder="job_XXXXX" style="background:#0a1628;border:1px solid #0ff3;color:#0ff;padding:3px 8px;font-size:10px;width:180px;font-family:'JetBrains Mono'">
+                            <input type="text" id="build-projectname" placeholder="project_name (необяз)" style="background:#0a1628;border:1px solid #0ff3;color:#0ff;padding:3px 8px;font-size:10px;width:160px;font-family:'JetBrains Mono'">
+                            <button class="tiny-btn" onclick="buildProject()" style="color:#0f0;border-color:#0f08">BUILD</button>
+                        </div>
+                        <div id="projects-list" style="font-size:11px;line-height:1.6;flex:1;overflow-y:auto">
+                            <div style="text-align:center;color:#6b8aaa;padding:20px">Loading projects...</div>
+                        </div>
+                    </div>
+
+                    <!-- TAB: MCP TOOLS -->
+                    <div id="tab-mcptools" class="tab-content inline-style-21" style="flex-direction:column;gap:8px;">
+                        <div class="inline-style-45">MCP TOOL SERVER — ИНСТРУМЕНТЫ ДЛЯ ПЧЁЛ</div>
+                        <div id="mcptools-list" style="font-size:11px;line-height:1.8;flex:1;overflow-y:auto">
+                            <div style="text-align:center;color:#6b8aaa;padding:20px">Loading MCP tools...</div>
+                        </div>
+                        <div style="border-top:1px solid #0ff2;padding-top:8px;margin-top:4px">
+                            <div class="inline-style-45">TEST TOOL</div>
+                            <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+                                <select id="mcp-tool-select" style="background:#0a1628;border:1px solid #0ff3;color:#0ff;padding:3px 8px;font-size:10px;font-family:'JetBrains Mono'">
+                                    <option value="sandbox_save">sandbox_save</option>
+                                    <option value="project_build">project_build</option>
+                                    <option value="shell_exec">shell_exec</option>
+                                    <option value="web_search">web_search</option>
+                                </select>
+                                <input type="text" id="mcp-tool-params" placeholder='{"filename":"test.txt","content":"hello"}' style="background:#0a1628;border:1px solid #0ff3;color:#0ff;padding:3px 8px;font-size:10px;flex:1;font-family:'JetBrains Mono'">
+                                <button class="tiny-btn" onclick="testMcpTool()" style="color:#f4d03f;border-color:#f4d03f8">EXEC</button>
+                            </div>
+                            <div id="mcp-tool-result" style="font-size:10px;color:#6b8aaa;margin-top:6px;padding:6px;background:#0a1628;border:1px solid #0ff2;font-family:'JetBrains Mono';white-space:pre-wrap;max-height:200px;overflow-y:auto"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <button class="close-settings" onclick="toggleSettings()">ACCEPT & SAVE TO HIVE</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- RIGHT: ARSENAL & STATUS -->
+    <div class="sidebar-right">
+        <div id="agent-arsenal" class="inline-style-32">
+            <div class="section-label">>> UNIT_ARSENAL: <span id="arsenal-unit-name" class="inline-style-3">BEE-QUEEN</span></div>
+            <div class="inline-style-22">EQUIPPED_SKILLS: <span id="skills-count" class="inline-style-8">[0 ACTIVE]</span></div>
+            
+            <div id="equipped-skills-list" class="inline-style-18">
+                <div class="inline-style-26">NO_SKILLS_EQUIPPED</div>
+            </div>
+            
+            <div class="inline-style-15">
+                <a href="https://192.168.0.93:3001/nest" target="_blank" rel="noopener noreferrer" class="quick-link inline-style-6">IDE_LAB</a>
+                <a href="#" onclick="toggleSkillBrowser()" class="quick-link inline-style-29">SKILLS</a>
+            </div>
+        </div>
+
+        <div>
+            <div class="section-label">HIVE_STREAMS (EYES) <span class="tiny-btn" onclick="openCameraModal()" style="float:right">+ ADD</span></div>
+            <div id="cam-list" class="cam-grid">
+                <div class="cam-card" onclick="openCameraModal()">
+                    <div class="cam-name">📷 LIVE_CAM_01</div>
+                    <div class="cam-status" id="cam-status-main">Click to configure</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="inline-style-17">
+            <div>
+                <div class="section-label">QUICK_LAUNCH_VECTORS</div>
+                <div class="ql-grid">
+                    <a class="quick-link" href="https://stitch.withgoogle.com" target="_blank" rel="noopener noreferrer">✦ Stitch MCP</a>
+                    <a class="quick-link" href="https://192.168.0.93:3001/nest" target="_blank" rel="noopener noreferrer">✦ Tactical Hub /nest</a>
+                    <a class="quick-link" href="https://192.168.0.93:3001/panorama.html" target="_blank" rel="noopener noreferrer">✦ Drone 360 VR</a>
+                    <a class="quick-link" href="http://192.168.0.93:8088" target="_blank" rel="noopener noreferrer">✦ WebODM 3D</a>
+                    <a class="quick-link" href="https://192.168.0.93:3001/api/skills">✦ Skills API</a>
+                    <a class="quick-link" href="https://192.168.0.93:3001/adk.html" target="_blank" rel="noopener noreferrer">✦ ADK Debug</a>
+                    <a class="quick-link" href="https://192.168.0.93:3001/flutter.html" target="_blank" rel="noopener noreferrer">✦ Flutter Web</a>
+                    <a class="quick-link" href="/sandbox" target="_blank" rel="noopener noreferrer">✦ Sandbox Jobs</a>
+                    <a class="quick-link" href="/sandbox-viz" target="_blank" rel="noopener noreferrer">✦ Sandbox Viz</a>
+                    <a class="quick-link" href="/gallery" target="_blank" rel="noopener noreferrer">✦ Gallery Img</a>
+                    <a class="quick-link" href="http://192.168.0.93:4005" target="_blank" rel="noopener noreferrer">✦ LiteLLM [4005]</a>
+                    <a class="quick-link" href="http://192.168.0.93:9000" target="_blank" rel="noopener noreferrer">✦ Portainer [9000]</a>
+                    <a class="quick-link" href="http://192.168.0.93:11434" target="_blank" rel="noopener noreferrer">✦ Ollama [11434]</a>
+                    <a class="quick-link" href="http://192.168.0.93:5678" target="_blank" rel="noopener noreferrer">✦ n8n [5678]</a>
+                    <a class="quick-link" href="/kidsvibe.html" target="_blank" rel="noopener noreferrer">✦ KidsVibe Shop</a>
+                    <a class="quick-link" href="https://floralwhite-hare-780138.hostingersite.com/climate/" target="_blank" rel="noopener noreferrer">✦ Climate Shop</a>
+                    <a class="quick-link" href="/hive" target="_blank" rel="noopener noreferrer">✦ Hive Dashboard</a>
+                    <a class="quick-link" href="https://192.168.0.93:3001/graph_out.html" target="_blank" rel="noopener noreferrer">✦ Graphify Graph</a>
+                    <a class="quick-link" href="#" onclick="toggleSettings();setTimeout(()=>switchTab('tab-projects'),100)" style="color:#0f0">📦 Projects</a>
+                    <a class="quick-link" href="#" onclick="startScraperTask()" style="color:#f4d03f">🕸 WEB SCRAPER BUILD</a>
+                    <a class="quick-link" href="#" onclick="runHiveReportFromNest()" style="color:#0ff">📋 HIVE FULL AUDIT</a>
+                </div>
+            </div>
+
+            <!-- PROJECT CARDS SECTION -->
+            <div>
+                <div class="section-label">📦 PROJECTS <span class="tiny-btn" onclick="refreshSidebarProjects()" style="float:right">⟳</span></div>
+                <div id="sidebar-projects" style="font-size:10px;color:#6b8aaa;text-align:center;padding:8px">
+                    Loading...
+                </div>
+            </div>
+
+            <div class="hive-status">
+                <div class="title">HIVE_CORE_STATUS</div>
+                Pattern recognition: <span class="val">ACTIVE</span><br>
+                Neural links: <span class="val">STABLE</span><br>
+                Memory bridge: <span class="val">STABLE</span><br>
+                Proxy connections: <span class="val">1005</span>
+            </div>
+
+            <div class="api-gateway mono">
+                <div class="title">API_GATEWAY_STATUS</div>
+                <div class="api-item"><span class="name">Ollama Local</span><span class="badge free">FREE</span></div>
+                <div class="api-item"><span class="name">Mistral-Large</span><span class="badge paid">PAID</span></div>
+                <div class="api-item"><span class="name">Gemini Pro</span><span class="badge limit">40%</span></div>
+                <div class="api-item"><span class="name">DeepSeek Coder</span><span class="badge paid">PAID</span></div>
+                <div class="api-item"><span class="name">Claude Opus</span><span class="badge limit">85%</span></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- CAMERA MODAL -->
+    <div class="cam-modal" id="camModal">
+        <button class="cam-close" onclick="closeCameraModal()">✕ CLOSE</button>
+        <input class="cam-ip-input" id="camUrlInput" placeholder="RTSP/HTTP URL or IP:PORT" value="">
+        <div style="display:flex;gap:8px;margin-bottom:10px">
+            <button class="tiny-btn" onclick="connectCamera()">▶ CONNECT</button>
+            <button class="tiny-btn" onclick="connectCamera('mjpeg')">▶ MJPEG</button>
+            <button class="tiny-btn" onclick="connectCamera('rtsp')">▶ RTSP(VLC)</button>
+        </div>
+        <video id="camVideo" autoplay muted playsinline style="display:none"></video>
+        <img id="camImage" style="display:none;max-width:90vw;max-height:75vh;border-radius:8px;border:1px solid #0ff3">
+        <div id="camError" style="color:#f44;font-size:12px;margin-top:8px"></div>
+    </div>
+
+    <!-- SKILL BROWSER MODAL -->
+    <div id="skill-browser" class="settings-panel">
+        <div class="settings-box">
+            <div class="settings-title">SKILL_REPOSITORY_BROWSER [1431 UNITS]</div>
+            
+            <div class="inline-style-43">
+                <input type="text" id="skill-search" placeholder="SEARCH SKILLS (e.g. wordpress, seo, 3d)..." 
+                       class="inline-style-33">
+            </div>
+            
+            <div class="settings-content-scroll">
+                <div id="skill-list-container" class="gallery-grid">
+                    <!-- Loaded dynamically via script -->
+                    <div class="inline-style-16">UPLOADING_SKILL_DATABASE...</div>
+                </div>
+            </div>
+            
+            <button class="close-settings" onclick="toggleSkillBrowser()" class="inline-style-35">CLOSE REPOSITORY</button>
+        </div>
+    </div>
+</div>
+
+<script>
+const AGENTS = [
+    {id:'hornet-search',name:'Hornet-Search',icon:'🐝',role:'ИНТЕРНЕТ-ПОИСК, АНАЛИЗ (DUCKDUCKGO)',tags:['Web Search','Факт-чекер'],status:'READY'},
+    {id:'deepseek-search',name:'DeepSeek Search',icon:'🔍',role:'ИНТЕРНЕТ-ПОИСК + АНАЛИЗ (DEEPSEEK-...',tags:['Web Search','Анализ данных','Факт-чекер'],status:'READY'},
+    {id:'bee-queen',name:'Bee-Queen',icon:'👑',role:'СТРАТЕГИЯ, КООРДИНАЦИЯ, МАРШРУТИЗ...',tags:['Делегирование задач','Планирование'],status:'READY'},
+    {id:'bee-architect',name:'Bee-Architect',icon:'🏗',role:'АРХИТЕКТОР СИСТЕМ, ПРОЕКТИРОВАНИ...',tags:['Системный дизайн','Архитектура','Базы данных'],status:'READY'},
+    {id:'bee-coder',name:'Bee-Coder',icon:'💻',role:'РАЗРАБОТКА, ОТЛАДКА, РЕФАКТОРИНГ К...',tags:['JavaScript/TypeScript','Python','Node.js'],status:'READY'},
+    {id:'bee-designer',name:'Bee-Designer',icon:'🎨',role:'UI/UX ГЕНЕРАЦИЯ, ПРОТОТИПЫ, МАКЕТЫ...',tags:['HTML/CSS','Tailwind','Figma концепты'],status:'READY'},
+    {id:'bee-stylist',name:'Bee-Stylist',icon:'🎭',role:'ДИЗАЙН-СИСТЕМЫ, ЦВЕТОВЫЕ ПАЛИТР...',tags:['Design Tokens','Цветовые схемы','Типографика'],status:'READY'},
+    {id:'bee-seo',name:'Bee-SEO',icon:'📊',role:'SEO ОПТИМИЗАЦИЯ, МЕТАДАННЫЕ, КЛЮ...',tags:['Meta-теги','Schema.org','Семантика HTML'],status:'READY'},
+    {id:'bee-writer',name:'Bee-Writer',icon:'✍️',role:'КОНТЕНТ, ДОКУМЕНТАЦИЯ, КОПИРАЙТИН...',tags:['Техническая документация','README','Маркетинг'],status:'READY'},
+    {id:'bee-analyst',name:'Bee-Analyst',icon:'📈',role:'АНАЛИЗ ДАННЫХ, МОНИТОРИНГ, ОТЧЁТЫ...',tags:['Метрика','Логи','Мониторинг','Визуализация'],status:'READY'},
+    {id:'bee-secretary',name:'Bee-Secretary',icon:'📋',role:'СЕКРЕТАРЬ, АНАЛИТИКА ЛОГОВ, СВОДКИ...',tags:['Сводки','Анализ почты','Организация','Встречи'],status:'READY'},
+    {id:'bee-guard',name:'Bee-Guard',icon:'🛡',role:'БЕЗОПАСНОСТЬ, АУДИТ, УЯЗВИМОСТИ',tags:['OWASP','XSS/CSRF','Аудит кода','Шифрование'],status:'READY'},
+    {id:'bee-critic',name:'Bee-Critic',icon:'🔎',role:'КОД-РЕВЬЮ, ТЕСТЫ, КАЧЕСТВО КОДА',tags:['Code Review','Unit Tests','Паттерн'],status:'READY'},
+    {id:'bee-devops',name:'Bee-DevOps',icon:'⚙️',role:'ДЕПЛОЙ, DOCKER, СЕРВЕРА',tags:['DevOps','Docker','Bash скрипты'],status:'READY'},
+    {id:'bee-artist',name:'Bee-Artist',icon:'🎨',role:'ХУДОЖНИК, ГЕНЕРАЦИЯ ИЗОБРАЖЕНИЙ, 3D',tags:['Изображения','3D-планирование','Визуал'],status:'READY'}
+];
+
+let currentAgent = 'bee-queen';
+let chatHistory = [];
+let recognition = null;
+let isRecording = false;
+let silenceTimer = null;
+
+// Handled below with improved logic
+
+document.getElementById('skill-search').addEventListener('input', function(e) {
+    const term = e.target.value.toLowerCase();
+    const items = document.querySelectorAll('#skill-list-container .gallery-item, #skill-list-container .api-item');
+    items.forEach(item => {
+        const name = item.querySelector('.name').textContent.toLowerCase();
+        item.style.display = name.includes(term) ? 'flex' : 'none';
+    });
+});
+
+function switchTab(tabId) {
+    // Hide all contents
+    document.querySelectorAll('.tab-content').forEach(c => c.style.display = 'none');
+    // Deactivate all tabs
+    document.querySelectorAll('.tab').forEach(t => {
+        t.style.color = '#fff5';
+        t.style.borderBottom = 'none';
+    });
+    // Show selected
+    document.getElementById(tabId).style.display = 'block';
+    const btn = document.getElementById('btn-' + tabId);
+    btn.style.color = '#0ff';
+    btn.style.borderBottom = '2px solid #0ff';
+}
+async function syncSession() {
+    const btn = document.getElementById('sync-btn');
+    const icon = btn.querySelector('.material-symbols-outlined');
+    if(icon) icon.style.animation = 'spin 1s linear infinite';
+    btn.style.borderColor = '#0ff';
+    
+    try {
+        await loadChatHistory();
+        document.getElementById('api-status').textContent = 'SWARM: SYNCED';
+        setTimeout(() => {
+            document.getElementById('api-status').textContent = 'SWARM: ONLINE';
+            if(icon) icon.style.animation = '';
+        }, 2000);
+    } catch (e) {
+        if(icon) icon.style.animation = '';
+        document.getElementById('api-status').textContent = 'SYNC ERROR';
+    }
+}
+
+function loadVoices() {
+    const select = document.getElementById('voice-select');
+    const voices = speechSynthesis.getVoices();
+    if (!select) return;
+    select.innerHTML = '';
+    
+    voices.sort((a, b) => {
+        const aFav = a.lang.includes('ru') || a.lang.includes('lv') || a.name.includes('Russian') || a.name.includes('Latvian');
+        const bFav = b.lang.includes('ru') || b.lang.includes('lv') || b.name.includes('Russian') || b.name.includes('Latvian');
+        if (aFav && !bFav) return -1;
+        if (!aFav && bFav) return 1;
+        return a.name.localeCompare(b.name);
+    });
+    
+    voices.forEach((v, i) => {
+        const opt = document.createElement('option');
+        opt.value = i;
+        opt.textContent = `${v.name} (${v.lang})`;
+        opt.dataset.name = v.name;
+        select.appendChild(opt);
+    });
+}
+speechSynthesis.onvoiceschanged = loadVoices;
+setTimeout(loadVoices, 500); // fallback
+
+// STT with real-time word display
+if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    recognition = new SR();
+    recognition.lang = 'ru-RU';
+    recognition.continuous = true;
+    recognition.interimResults = true;
+
+    recognition.onresult = (e) => {
+        const inp = document.getElementById('user-input');
+        let final = '', interim = '';
+        for (let i = 0; i < e.results.length; i++) {
+            if (e.results[i].isFinal) final += e.results[i][0].transcript + ' ';
+            else interim += e.results[i][0].transcript;
+        }
+        inp.value = final + interim;
+        inp.style.borderColor = '#0f0';
+
+        clearTimeout(silenceTimer);
+        const delay = (parseInt(document.getElementById('silence-delay').value) || 3) * 1000;
+        
+        silenceTimer = setTimeout(() => {
+            toggleMic(false);
+            inp.style.borderColor = '#0ff';
+            if (document.getElementById('auto-send').checked && inp.value.trim().length > 0) {
+                sendMessage();
+            }
+        }, delay);
+    };
+
+    recognition.onerror = (e) => { if (e.error !== 'no-speech') toggleMic(false); };
+    recognition.onend = () => { if (isRecording) try { recognition.start(); } catch(e){} };
+}
+
+function toggleMic(force=null) {
+    if (!recognition) return alert('Браузер не поддерживает голосовой ввод!');
+    isRecording = force !== null ? force : !isRecording;
+    const hm = document.getElementById('mic-btn');
+    const im = document.getElementById('input-mic');
+    clearTimeout(silenceTimer);
+    
+    if (isRecording) {
+        hm.classList.add('active'); hm.innerHTML = '🔴 REC';
+        im.classList.add('active');
+        document.getElementById('user-input').value = '';
+        recognition.start();
+    } else {
+        hm.classList.remove('active'); hm.textContent = '||| MIC_IN';
+        im.classList.remove('active');
+        try { recognition.stop(); } catch(e){}
+    }
+}
+
+// TTS
+function speak(text) {
+    let cleanText = text;
+    // Remove emojis
+    cleanText = cleanText.replace(/[\u{1F600}-\u{1F64F}\u{1F300}-\u{1F5FF}\u{1F680}-\u{1F6FF}\u{1F700}-\u{1F77F}\u{1F780}-\u{1F7FF}\u{1F800}-\u{1F8FF}\u{1F900}-\u{1F9FF}\u{1FA00}-\u{1FA6F}\u{1FA70}-\u{1FAFF}\u{2600}-\u{26FF}\u{2700}-\u{27BF}\u{2B50}]/gu, '');
+    // Remove markdown symbols (asterisks, hashtags, underscores)
+    cleanText = cleanText.replace(/[*#_`~]/g, '');
+    
+    const u = new SpeechSynthesisUtterance(cleanText);
+    u.lang = 'ru-RU';
+    u.rate = parseFloat(document.getElementById('speed-slider').value) / 100;
+    u.volume = parseFloat(document.getElementById('vol-slider').value) / 100;
+    
+    const select = document.getElementById('voice-select');
+    if (select.options.length > 0 && select.selectedIndex >= 0) {
+        const voiceName = select.options[select.selectedIndex].dataset.name;
+        const selectedVoice = speechSynthesis.getVoices().find(v => v.name === voiceName);
+        if (selectedVoice) u.voice = selectedVoice;
+    }
+    speechSynthesis.speak(u);
+}
+
+// Poll worker status & update badges
+let workerStatusData = {};
+async function pollWorkerStatus() {
+    try {
+        const r = await fetch('/api/hive/status');
+        const d = await r.json();
+        if (d.workers) workerStatusData = d.workers;
+    } catch {}
+    document.querySelectorAll('.agent-card').forEach(card => {
+        const id = card.getAttribute('data-agent-id');
+        if (id && workerStatusData[id]) {
+            const badge = card.querySelector('.badge');
+            if (badge) {
+                const st = workerStatusData[id];
+                badge.textContent = st;
+                badge.style.background = st === 'BUSY' ? 'rgba(255,174,0,0.2)' : 'rgba(0,255,0,0.2)';
+                badge.style.color = st === 'BUSY' ? '#ffae00' : '#0f0';
+            }
+        }
+    });
+}
+
+// RENDER AGENTS
+function renderAgents() {
+    const el = document.getElementById('agent-list');
+    el.innerHTML = '';
+    AGENTS.forEach(a => {
+        const div = document.createElement('div');
+        div.className = 'agent-card' + (a.id === currentAgent ? ' active' : '');
+        div.setAttribute('data-agent-id', a.id);
+        div.onclick = () => selectAgent(a.id, a.name, a.icon);
+        const st = workerStatusData[a.id] || a.status;
+        const badgeBg = st === 'BUSY' ? 'rgba(255,174,0,0.2)' : 'rgba(0,255,0,0.2)';
+        const badgeCol = st === 'BUSY' ? '#ffae00' : '#0f0';
+        div.innerHTML = `
+            <div class="agent-avatar inline-style-44">${a.icon}</div>
+            <div class="agent-info">
+                <div class="agent-name">${a.icon} ${a.name} <span class="badge" style="background:${badgeBg};color:${badgeCol}">${st}</span></div>
+                <div class="agent-role">${a.role}</div>
+                <div class="agent-tags">${a.tags.map(t=>`<span>${t}</span>`).join('')}</div>
+            </div>`;
+        el.appendChild(div);
+    });
+}
+
+// Settings Toggle
+function toggleSettings() {
+    const p = document.getElementById('settings-panel');
+    if(p.classList.contains('open')) {
+        saveApiKeys();
+    }
+    p.classList.toggle('open');
+    if(p.classList.contains('open')) {
+        setTimeout(() => switchTab('tab-general'), 10);
+        loadApiKeys();
+    }
+}
+
+function toggleSkillBrowser() {
+    const p = document.getElementById('skill-browser');
+    p.classList.toggle('open');
+    if(p.classList.contains('open')) loadAllSkills();
+}
+
+let agentManifest = {};
+
+async function loadManifest() {
+    try {
+        const res = await fetch('/api/manifest');
+        agentManifest = await res.json();
+        updateArsenalUI();
+    } catch(e) { console.error("Manifest load error", e); }
+}
+
+async function saveManifest() {
+    try {
+        await fetch('/api/manifest', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify(agentManifest)
+        });
+    } catch(e) { console.error("Manifest save error", e); }
+}
+
+function updateArsenalUI() {
+    const list = document.getElementById('equipped-skills-list');
+    const skills = agentManifest[currentAgent] || [];
+    document.getElementById('skills-count').textContent = `[${skills.length} ACTIVE]`;
+    
+    if(skills.length === 0) {
+        list.innerHTML = '<div class="inline-style-26">NO_SKILLS_EQUIPPED</div>';
+        return;
+    }
+    
+    list.innerHTML = skills.map(s => `
+        <div class="api-item">
+            <span class="name">${s}</span>
+            <span class="badge paid">ACTIVE</span>
+        </div>
+    `).join('');
+}
+
+async function loadAllSkills() {
+    const container = document.getElementById('skill-list-container');
+    try {
+        const res = await fetch('/skills.txt');
+        const text = await res.text();
+        const skills = text.split('\n').filter(s => s.trim().length > 0);
+        container.innerHTML = '';
+        const currentSkills = agentManifest[currentAgent] || [];
+        
+        skills.forEach(s => {
+            const div = document.createElement('div');
+            div.className = 'gallery-item';
+            const isChecked = currentSkills.includes(s);
+            div.innerHTML = `<input type="checkbox" ${isChecked ? 'checked' : ''} onchange="updateEquippedSkills('${s}', this.checked)"> <span class="name">${s}</span>`;
+            container.appendChild(div);
+        });
+    } catch (e) {
+        container.innerHTML = '<div class="inline-style-28">DATABASE_SYNC_ERROR</div>';
+    }
+}
+
+function updateEquippedSkills(skillName, isChecked) {
+    if(!agentManifest[currentAgent]) agentManifest[currentAgent] = [];
+    
+    if(isChecked) {
+        if(!agentManifest[currentAgent].includes(skillName)) agentManifest[currentAgent].push(skillName);
+    } else {
+        agentManifest[currentAgent] = agentManifest[currentAgent].filter(s => s !== skillName);
+    }
+    
+    updateArsenalUI();
+    saveManifest();
+}
+
+// ─── API KEY MANAGEMENT ────────────────────────────────────────────────────
+async function loadApiKeys() {
+    try {
+        const res = await fetch('/api/keys');
+        const keys = await res.json();
+        for (const [provider, info] of Object.entries(keys)) {
+            const input = document.getElementById('key-' + provider);
+            if (input) {
+                input.dataset.configured = info.configured ? '1' : '0';
+                if (info.masked) input.placeholder = info.masked;
+            }
+        }
+        loadKeyStatus();
+    } catch(e) { console.error("loadApiKeys", e); }
+}
+
+async function saveApiKeys() {
+    const providers = ['mistral', 'gemini', 'deepseek', 'openai'];
+    for (const provider of providers) {
+        const input = document.getElementById('key-' + provider);
+        if (input && input.value.trim()) {
+            await fetch('/api/keys', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ provider, key: input.value.trim() })
+            });
+        }
+    }
+}
+
+async function testKey(provider) {
+    const btn = document.querySelector(`[data-provider="${provider}"] .tiny-btn`);
+    const status = document.getElementById('status-' + provider);
+    if (btn) btn.textContent = '⏳';
+    if (status) status.textContent = '⏳';
+    try {
+        const res = await fetch(`/api/keys/test/${provider}`, { method: 'POST' });
+        const data = await res.json();
+        if (data.ok) {
+            if (status) { status.textContent = '✅'; status.style.color = '#0f0'; }
+        } else {
+            if (status) { status.textContent = '❌'; status.style.color = '#f44'; }
+        }
+    } catch(e) {
+        if (status) { status.textContent = '❌'; status.style.color = '#f44'; }
+    }
+    if (btn) btn.textContent = 'TEST';
+}
+
+async function loadKeyStatus() {
+    const providers = ['mistral', 'gemini', 'deepseek', 'openai'];
+    for (const provider of providers) {
+        const input = document.getElementById('key-' + provider);
+        const status = document.getElementById('status-' + provider);
+        if (input && status) {
+            if (input.dataset.configured === '1') {
+                status.textContent = '⚙'; status.style.color = '#888';
+            } else {
+                status.textContent = '○'; status.style.color = '#555';
+            }
+        }
+    }
+}
+
+window.onload = () => {
+    renderAgents();
+    loadManifest();
+    loadChatHistory();
+    loadApiKeys();
+    refreshSidebarProjects();
+    setInterval(refreshSidebarProjects, 30000);
+};
+
+function selectAgent(id, name, icon) {
+    currentAgent = id;
+    document.getElementById('chat-agent-name').textContent = `${icon} ${name.toUpperCase()}`;
+    document.getElementById('arsenal-unit-name').textContent = name.toUpperCase();
+    renderAgents();
+    loadChatHistory();
+    updateArsenalUI();
+}
+
+function toggleAgentSkill(skillId) {
+    const el = document.getElementById('skill-' + skillId);
+    if (el.textContent === 'ACTIVE') {
+        el.textContent = 'INACTIVE';
+        el.className = 'badge limit';
+    } else {
+        el.textContent = 'ACTIVE';
+        el.className = 'badge paid';
+    }
+}
+
+// CHAT HISTORY
+async function loadChatHistory() {
+    try {
+        const cw = document.getElementById('chat-window');
+        cw.innerHTML = '<div class="inline-style-40">-- ENCRYPTED_CHANNEL_OPEN --</div>';
+        const res = await fetch(`/api/chats/chat_history_${currentAgent}`);
+        if (res.ok) { chatHistory = await res.json(); if (Array.isArray(chatHistory)) chatHistory.forEach(m => renderMsg(m.sender, m.text, false)); else chatHistory = []; }
+        else chatHistory = [];
+        cw.scrollTop = cw.scrollHeight;
+    } catch(e) { chatHistory = []; }
+}
+
+async function saveChatHistory() {
+    try { await fetch(`/api/chats/chat_history_${currentAgent}`, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(chatHistory) }); } catch(e){}
+}
+
+// SEND
+async function sendMessage() {
+    const inp = document.getElementById('user-input');
+    const msg = inp.value.trim();
+    if (!msg) return;
+    
+    addMsg('ADMIN_USER', msg);
+    inp.value = '';
+
+    // Handle /swarm commands
+    if (msg.startsWith('/swarm/')) {
+        const endpoint = msg.trim();
+        if (endpoint === '/swarm/scraper') {
+            addMsg('SYSTEM', '🚀 Запускаю разработку веб-скрапера. Hornet ищет best practices, Queen планирует, все пчёлы работают...');
+            try {
+                const res = await fetch(API + '/api/swarm/scraper', { method:'POST' });
+                const d = await res.json();
+                addMsg('SYSTEM', d.success ? `✅ Задача делегирована! Job: ${d.jobId}. Жди результат в Sandbox.` : `❌ Ошибка: ${d.error}`);
+            } catch(e) { addMsg('SYSTEM', '❌ Network error: ' + e.message); }
+            return;
+        }
+        addMsg('SYSTEM', `❌ Неизвестная команда: ${endpoint}`);
+        return;
+    }
+
+    // Handle custom /imagine command
+    if (msg.startsWith('/imagine ')) {
+        const prompt = msg.replace('/imagine ', '').trim();
+        addMsg(currentAgent.toUpperCase(), '🎨 Генерирую изображение...');
+        try {
+            const aiReq = await fetch('/api/imagine', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ prompt })
+            });
+            const aiRes = await aiReq.json();
+            if (aiRes.success) {
+                if (aiRes.url) {
+                    addMsg(currentAgent.toUpperCase(), `<a href="${aiRes.url}" target="_blank" rel="noopener"><img src="${aiRes.url}" alt="Generated image" class="mt-2 rounded shadow-lg max-w-full" style="cursor:pointer;border:1px solid #0ff3;border-radius:8px" /></a>`);
+                } else {
+                    addMsg(currentAgent.toUpperCase(), `<div style="background:rgba(0,242,255,0.05);border:1px solid #0ff3;border-radius:8px;padding:12px;margin-top:8px;font-size:13px;color:#c0d0e0;line-height:1.6"><em>${aiRes.note || ''}</em><br><br>${aiRes.text || ''}</div>`);
+                }
+            } else {
+                addMsg('SYSTEM', `Ошибка: ${aiRes.error}`);
+            }
+        } catch (e) {
+            addMsg('SYSTEM', `Ошибка сети: ${e.message}`);
+        }
+        return;
+    }
+
+    try {
+        const res = await fetch('/api/agents/chat', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({message:msg, agent:currentAgent}) });
+        const data = await res.json();
+        const autoTTS = document.getElementById('auto-tts').checked;
+        addMsg(currentAgent.toUpperCase(), data.response, autoTTS);
+    } catch(e) { addMsg('SYSTEM', 'Связь с роем потеряна. Проверь LiteLLM.'); }
+}
+
+function addMsg(sender, text, withTTS=false) {
+    renderMsg(sender, text, true, withTTS);
+    chatHistory.push({sender, text, time:Date.now()});
+    saveChatHistory();
+}
+
+function renderMsg(sender, text, scroll=true, withTTS=false) {
+    const cw = document.getElementById('chat-window');
+    const d = document.createElement('div');
+    d.className = 'msg';
+    const cls = sender === 'ADMIN_USER' ? 'user' : sender === 'SYSTEM' ? 'system' : 'bot';
+    const label = sender === 'ADMIN_USER' ? '>> ADMIN_USER' : `>> ${sender}`;
+    let ttsBtn = '';
+    if (cls !== 'user') ttsBtn = `<div class="tts-btn" onclick="speak(this.parentElement.querySelector('.text').textContent)">🔊 Читать вслух</div>`;
+    d.innerHTML = `<div class="sender ${cls}">${label}</div><div class="text">${text}</div>${ttsBtn}`;
+    cw.appendChild(d);
+    if (scroll) cw.scrollTop = cw.scrollHeight;
+    if (withTTS) speak(text);
+}
+
+function resetChat() {
+    chatHistory = [];
+    document.getElementById('chat-window').innerHTML = '<div class="inline-style-40">-- CHANNEL_RESET --</div>';
+    saveChatHistory();
+}
+
+document.getElementById('user-input').addEventListener('keypress', e => { if (e.key === 'Enter') sendMessage(); });
+
+renderAgents();
+pollWorkerStatus();
+setInterval(pollWorkerStatus, 8000);
+loadChatHistory();
+
+// Rewrite hardcoded 192.168.0.93 links to use HTTPS proxy
+const PORT_MAP = {
+    3000: 'openwebui', 4005: 'litellm', 8450: 'vscode',
+    9000: 'portainer', 11434: 'ollama', 5678: 'n8n'
+};
+document.querySelectorAll('a[href*="192.168.0.93"]').forEach(a => {
+    const match = a.href.match(/192\.168\.0\.93:(\d+)/);
+    if (match) {
+        const port = parseInt(match[1]);
+        const proxyName = PORT_MAP[port];
+        if (proxyName) {
+            a.href = window.location.origin + '/proxy/' + proxyName + '/';
+        }
+    }
+});
+// ─── HIVE TAB ────────────────────────────────────────────────────────────
+const API = window.location.origin;
+let hiveRefreshTimer = null;
+
+async function refreshHiveTab() {
+    const el = document.getElementById('hive-tab-content');
+    el.innerHTML = '<div style="text-align:center;color:#6b8aaa">⟳ Scanning hive...</div>';
+    try {
+        const r = await fetch(API + '/api/hive/status');
+        const d = await r.json();
+        const s = d.services || {};
+        const html = `
+            <div class="hive-stat-row"><span class="sl">⚡ LiteLLM</span><span class="sv" style="color:${s.litellm?.ok?'#0f0':'#f44'}">${s.litellm?.ok?'ONLINE':'OFFLINE'}</span></div>
+            <div class="hive-stat-row"><span class="sl">🔢 9Router</span><span class="sv" style="color:${s.ninerouter?.ok?'#0f0':'#f44'}">${s.ninerouter?.ok?'ONLINE':'OFFLINE'}</span></div>
+            <div class="hive-stat-row"><span class="sl">🦙 Ollama</span><span class="sv" style="color:${s.ollama?.ok?'#0f0':'#f44'}">${s.ollama?.ok?'ONLINE':'OFFLINE'}</span></div>
+            <div class="hive-stat-row"><span class="sl">🔧 n8n</span><span class="sv" style="color:${s.n8n?.ok?'#0f0':'#f44'}">${s.n8n?.ok?'ONLINE':'OFFLINE'}</span></div>
+            <div class="hive-stat-row"><span class="sl">📦 Sandbox Jobs</span><span class="sv">${d.sandbox?.files||0}</span></div>
+            <div class="hive-stat-row"><span class="sl">🎨 Images Gen</span><span class="sv">${d.imagegen?.files||0}</span></div>
+            <div class="hive-stat-row"><span class="sl">📚 Skills Catalog</span><span class="sv">${d.allSkills||0}</span></div>
+            <div class="hive-stat-row"><span class="sl">⏱ Uptime</span><span class="sv">${formatUptimeHive(d.uptime)}</span></div>
+            <div class="hive-stat-row"><span class="sl">🐝 Workers ONLINE</span><span class="sv" style="color:#0f0">${Object.keys(d.workers||{}).length}</span></div>
+        `;
+        el.innerHTML = html;
+    } catch(e) {
+        el.innerHTML = '<div style="color:#f44">Connection error: ' + e.message + '</div>';
+    }
+}
+
+async function runHiveReportFromNest() {
+    const el = document.getElementById('hive-tab-content');
+    el.innerHTML = '<div style="text-align:center;color:#f4d03f">⏳ Swarm audit started...</div>';
+    try {
+        const r = await fetch(API + '/api/hive/report', { method: 'POST' });
+        const d = await r.json();
+        if (d.success && d.jobId) {
+            el.innerHTML = '<div style="text-align:center;color:#0f0">✅ Audit started! Job: ' + d.jobId + '<br><span style="color:#6b8aaa;font-size:10px">Check sandbox in 2-3 min</span></div>';
+        } else {
+            el.innerHTML = '<div style="color:#f44">Failed: ' + (d.error||'unknown') + '</div>';
+        }
+    } catch(e) {
+        el.innerHTML = '<div style="color:#f44">Error: ' + e.message + '</div>';
+    }
+}
+
+async function generateHiveImageFromNest() {
+    const img = document.getElementById('hive-tab-img');
+    const el = document.getElementById('hive-tab-content');
+    img.style.display = 'none';
+    el.innerHTML = '<div style="text-align:center;color:#f4d03f">🎨 Generating hive visual...</div>';
+    try {
+        const r = await fetch(API + '/api/imagine', {
+            method: 'POST',
+            headers: {'Content-Type':'application/json'},
+            body: JSON.stringify({ prompt: 'hive mind digital art, hexagon honeycomb pattern, glowing blue and orange neural connections, cyberpunk bee swarm, dark background, futuristic data flow, abstract technology, 3d render' })
+        });
+        const d = await r.json();
+        if (d.success && d.url) {
+            img.src = API + d.url;
+            img.style.display = 'block';
+            el.innerHTML = '<div style="text-align:center;color:#0f0">✅ Image generated!</div>';
+        } else {
+            el.innerHTML = '<div style="color:#f44">Gen failed: ' + (d.error||'try again') + '</div>';
+        }
+    } catch(e) {
+        el.innerHTML = '<div style="color:#f44">Error: ' + e.message + '</div>';
+    }
+}
+
+function formatUptimeHive(s) {
+    if (!s) return '—';
+    const d = Math.floor(s / 86400), h = Math.floor((s % 86400) / 3600), m = Math.floor((s % 3600) / 60);
+    return (d?d+'d ':'') + (h?h+'h ':'') + m + 'm';
+}
+
+// ─── CAMERA ──────────────────────────────────────────────────────────────
+function openCameraModal() {
+    document.getElementById('camModal').classList.add('show');
+    document.getElementById('camUrlInput').value = localStorage.getItem('camUrl') || '';
+}
+function closeCameraModal() {
+    document.getElementById('camModal').classList.remove('show');
+    document.getElementById('camVideo').style.display = 'none';
+    document.getElementById('camImage').style.display = 'none';
+}
+function connectCamera(mode) {
+    const url = document.getElementById('camUrlInput').value.trim();
+    if (!url) { document.getElementById('camError').textContent = 'Enter camera URL first'; return; }
+    localStorage.setItem('camUrl', url);
+    document.getElementById('camError').textContent = '';
+    const video = document.getElementById('camVideo');
+    const img = document.getElementById('camImage');
+    video.style.display = 'none';
+    img.style.display = 'none';
+    if (mode === 'mjpeg' || url.endsWith('.mjpg') || url.includes('/mjpeg')) {
+        img.src = url + '?t=' + Date.now();
+        img.style.display = 'block';
+        document.getElementById('camError').textContent = 'MJPEG stream — auto-refresh';
+    } else if (mode === 'rtsp' || url.startsWith('rtsp://')) {
+        document.getElementById('camError').textContent = 'RTSP not supported in browser. Try: ffplay ' + url;
+    } else {
+        video.src = url;
+        video.style.display = 'block';
+        video.play().catch(e => {
+            document.getElementById('camError').textContent = 'Playback error: ' + e.message + '. Try MJPEG or RTSP mode.';
+        });
+    }
+}
+
+// ─── SCRAPER TASK ────────────────────────────────────────────────────────
+async function startScraperTask() {
+    if (!confirm('Запустить разработку веб-скрапера? Все пчёлы будут задействованы.')) return;
+    const chatWindow = document.getElementById('chat-window');
+    const userInput = document.getElementById('user-input');
+    userInput.value = '/swarm/scraper';
+    sendMessage();
+}
+
+async function quickSwarmTask(endpoint, label) {
+    try {
+        addMessage('SYSTEM', `🚀 Запускаю: ${label}...`);
+        const r = await fetch(API + endpoint, { method: 'POST' });
+        const d = await r.json();
+        if (d.success && d.jobId) {
+            addMessage('SYSTEM', `✅ ${label} — Task delegated! Job: ${d.jobId}. Результат через 2-3 мин в Sandbox.`);
+        } else {
+            addMessage('SYSTEM', `❌ ${label} failed: ${d.error || 'unknown'}`);
+        }
+    } catch(e) {
+        addMessage('SYSTEM', `❌ ${label} error: ${e.message}`);
+    }
+}
+
+// ─── PROJECT CARDS (SIDEBAR + TAB) ──────────────────────────────────────
+
+async function refreshSidebarProjects() {
+    const el = document.getElementById('sidebar-projects');
+    try {
+        const r = await fetch(API + '/api/project/list');
+        const d = await r.json();
+        if (!d.success || !d.projects || d.projects.length === 0) {
+            el.innerHTML = '<div style="text-align:center;padding:12px;color:#6b8aaa;font-size:10px">No projects yet<br><span style="font-size:8px">Run a swarm task → BUILD</span></div>';
+            return;
+        }
+        const recent = d.projects.slice(-4).reverse();
+        el.innerHTML = recent.map(p => {
+            const name = p.projectName || p.name || 'unknown';
+            const date = p.builtAt ? new Date(p.builtAt).toLocaleString().split(',')[0] : '';
+            return `<div class="project-card" onclick="toggleSettings();setTimeout(()=>switchTab('tab-projects'),150)">
+                <div class="pname">${name}</div>
+                <div class="pmeta">${date}${p.artifacts ? ' · ' + Object.keys(p.artifacts).length + ' files' : ''}</div>
+            </div>`;
+        }).join('') + '<div style="text-align:right;font-size:8px;color:#0ff4;margin-top:2px;cursor:pointer" onclick="toggleSettings();setTimeout(()=>switchTab(\'tab-projects\'),150)">→ all projects</div>';
+    } catch (e) {
+        el.innerHTML = '<div style="color:#f44;text-align:center;padding:8px;font-size:9px">Error</div>';
+    }
+}
+
+async function refreshProjectsTab() {
+    const el = document.getElementById('projects-list');
+    el.innerHTML = '<div style="text-align:center;color:#6b8aaa;padding:20px">⟳ Loading projects...</div>';
+    try {
+        const r = await fetch(API + '/api/project/list');
+        const d = await r.json();
+        if (!d.success || !d.projects || d.projects.length === 0) {
+            el.innerHTML = '<div style="text-align:center;color:#6b8aaa;padding:30px">📦 No projects yet<br><span style="font-size:10px">Run a swarm task (WEB SCRAPER BUILD or HIVE AUDIT), then copy the jobId and BUILD</span><br><br><span style="font-size:9px;color:#0ff4">QNAP path: \\\\192.168.0.93\\Public\\uley-backend\\projects\\</span></div>';
+            return;
+        }
+        const sorted = [...d.projects].reverse();
+        el.innerHTML = sorted.map(p => {
+            const name = p.projectName || p.name || 'unknown';
+            const date = p.builtAt ? new Date(p.builtAt).toLocaleString() : '';
+            const fileCount = p.artifacts ? Object.keys(p.artifacts).length : '?';
+            const sourceJob = p.sourceJob ? p.sourceJob.substring(0, 20) + '...' : '';
+            return `<div class="project-card">
+                <div style="display:flex;justify-content:space-between;align-items:start">
+                    <div>
+                        <div class="pname">📁 ${name}</div>
+                        <div class="pmeta">${date} · ${fileCount} files${sourceJob ? ' · job: ' + sourceJob : ''}</div>
+                    </div>
+                </div>
+                <div class="pactions">
+                    <button class="pbtn" onclick="event.stopPropagation();viewProjectTabFiles('${name}', this)">📂 FILES</button>
+                    <button class="pbtn zip" onclick="event.stopPropagation();downloadProjectZip('${name}')">📦 ZIP</button>
+                    <button class="pbtn del" onclick="event.stopPropagation();deleteProject('${name}')">🗑 DEL</button>
+                </div>
+                <div class="project-files" id="tabfiles-${name}"></div>
+            </div>`;
+        }).join('');
+        // Also show QNAP path info
+        el.innerHTML += '<div style="text-align:center;color:#0ff4;font-size:9px;padding:8px;border-top:1px solid #0ff1;margin-top:8px">📁 На QNAP: \\\\192.168.0.93\\Public\\uley-backend\\projects\\</div>';
+    } catch (e) {
+        el.innerHTML = '<div style="text-align:center;color:#f44;padding:20px">Error: ' + e.message + '</div>';
+    }
+}
+
+async function viewProjectTabFiles(name, btn) {
+    const el = document.getElementById('tabfiles-' + name);
+    if (el.style.display !== 'none') { el.style.display = 'none'; return; }
+    el.style.display = 'block';
+    el.innerHTML = '<div style="color:#6b8aaa;padding:4px">Loading...</div>';
+    try {
+        const r = await fetch(API + '/api/project/files/' + encodeURIComponent(name));
+        const d = await r.json();
+        if (!d.success || !d.files) { el.innerHTML = '<div style="color:#f44;padding:4px">No files</div>'; return; }
+        el.innerHTML = d.files.map(f =>
+            `<a href="${API}/api/project/file/${encodeURIComponent(name)}?path=${encodeURIComponent(f.name)}" target="_blank">
+                ${f.name} <span class="fsize">${(f.size/1024).toFixed(1)}KB</span>
+            </a>`
+        ).join('') || '<div style="color:#6b8aaa;padding:4px">(empty)</div>';
+    } catch (e) {
+        el.innerHTML = '<div style="color:#f44;padding:4px">Error: ' + e.message + '</div>';
+    }
+}
+
+async function buildProject() {
+    const jobId = document.getElementById('build-jobid').value.trim();
+    const projectName = document.getElementById('build-projectname').value.trim() || undefined;
+    if (!jobId) return alert('Enter job ID (e.g. job_1717500000000)');
+    const el = document.getElementById('projects-list');
+    el.innerHTML = '<div style="text-align:center;color:#f4d03f;padding:20px">⟳ Building project from ' + jobId + '...</div>';
+    try {
+        const r = await fetch(API + '/api/project/build', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({ jobId, projectName })
+        });
+        const d = await r.json();
+        if (d.success) {
+            el.innerHTML = '<div style="text-align:center;color:#0f0;padding:20px">✅ Project built: ' + d.project + '<br><span style="color:#6b8aaa;font-size:10px">' + d.files + ' files</span></div>';
+            setTimeout(refreshProjectsTab, 2000);
+        } else {
+            el.innerHTML = '<div style="text-align:center;color:#f44;padding:20px">❌ ' + (d.error||'Build failed') + '</div>';
+        }
+    } catch (e) {
+        el.innerHTML = '<div style="text-align:center;color:#f44;padding:20px">Error: ' + e.message + '</div>';
+    }
+}
+
+async function viewProjectFiles(name) {
+    const el = document.getElementById('files-' + name);
+    if (el.style.display !== 'none') { el.style.display = 'none'; return; }
+    el.style.display = 'block';
+    el.innerHTML = '<div style="color:#6b8aaa">Loading...</div>';
+    try {
+        const r = await fetch(API + '/api/project/files/' + encodeURIComponent(name));
+        const d = await r.json();
+        if (!d.success || !d.files) { el.innerHTML = '<div style="color:#f44">No files found</div>'; return; }
+        el.innerHTML = d.files.map(f =>
+            `<div style="padding:2px 4px;border-bottom:1px solid #0ff08;display:flex;justify-content:space-between">
+                <a href="${API}/api/project/file/${encodeURIComponent(name)}?path=${encodeURIComponent(f.name)}" target="_blank" style="color:#0ff;text-decoration:none">📄 ${f.name}</a>
+                <span style="color:#6b8aaa">${f.size}B</span>
+            </div>`
+        ).join('');
+    } catch (e) {
+        el.innerHTML = '<div style="color:#f44">Error: ' + e.message + '</div>';
+    }
+}
+
+function downloadProjectZip(name) {
+    window.open(API + '/api/project/zip/' + encodeURIComponent(name), '_blank');
+}
+
+async function deleteProject(name) {
+    if (!confirm('Delete project "' + name + '"?')) return;
+    try {
+        const r = await fetch(API + '/api/project/' + encodeURIComponent(name), { method: 'DELETE' });
+        const d = await r.json();
+        if (d.success) refreshProjectsTab();
+        else alert('Delete failed: ' + (d.error||'unknown'));
+    } catch (e) { alert('Error: ' + e.message); }
+}
+
+// ─── MCP TOOLS TAB ────────────────────────────────────────────────────────
+async function refreshMcpToolsTab() {
+    const el = document.getElementById('mcptools-list');
+    el.innerHTML = '<div style="text-align:center;color:#6b8aaa;padding:20px">⟳ Loading MCP tools...</div>';
+    try {
+        const r = await fetch(API + '/api/mcp/tools');
+        const d = await r.json();
+        if (!d.success || !d.tools) {
+            el.innerHTML = '<div style="color:#f44">No tools available</div>';
+            return;
+        }
+        let html = '';
+        for (const [toolName, info] of Object.entries(d.tools)) {
+            const params = info.params || {};
+            const paramList = Object.entries(params).map(([k,v]) => `<span style="color:#f4d03f">${k}</span>:${v}`).join(', ');
+            html += `
+            <div class="api-item">
+                <span class="name">⚙ ${toolName}</span>
+                <span style="font-size:9px;color:#6b8aaa">${paramList || 'no params'}</span>
+                <span class="badge paid" style="font-size:8px">ACTIVE</span>
+            </div>
+            <div style="font-size:10px;color:#fff8;padding:2px 8px 8px 8px;border-bottom:1px solid #0ff08">${info.desc || ''}</div>`;
+        }
+        el.innerHTML = html;
+    } catch (e) {
+        el.innerHTML = '<div style="text-align:center;color:#f44;padding:20px">Error: ' + e.message + '</div>';
+    }
+}
+
+async function testMcpTool() {
+    const tool = document.getElementById('mcp-tool-select').value;
+    const paramsStr = document.getElementById('mcp-tool-params').value.trim();
+    let params = {};
+    if (paramsStr) {
+        try { params = JSON.parse(paramsStr); } catch { 
+            document.getElementById('mcp-tool-result').textContent = 'Invalid JSON params';
+            return;
+        }
+    }
+    const resultEl = document.getElementById('mcp-tool-result');
+    resultEl.textContent = '⟳ Executing ' + tool + '...';
+    try {
+        const r = await fetch(API + '/api/mcp/execute', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({ tool, params })
+        });
+        const d = await r.json();
+        resultEl.textContent = JSON.stringify(d, null, 2);
+    } catch (e) {
+        resultEl.textContent = 'Error: ' + e.message;
+    }
+}
+
+// Auto-refresh tabs on switch
+const origSwitch = switchTab;
+switchTab = function(tabId) {
+    origSwitch(tabId);
+    if (hiveRefreshTimer) { clearInterval(hiveRefreshTimer); hiveRefreshTimer = null; }
+    if (tabId === 'tab-hive') {
+        refreshHiveTab();
+        hiveRefreshTimer = setInterval(refreshHiveTab, 15000);
+    } else if (tabId === 'tab-projects') {
+        refreshProjectsTab();
+        refreshSidebarProjects();
+    } else if (tabId === 'tab-mcptools') {
+        refreshMcpToolsTab();
+    }
+};
+
+</script>
+</body>
+</html>

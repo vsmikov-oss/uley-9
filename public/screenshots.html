@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Screenshot History — ULEY</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;700;900&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#05070a;color:#e0e0e0;font-family:Outfit,sans-serif;padding:20px}
+h1{color:#00f2ff;font-weight:900;margin-bottom:4px;display:flex;align-items:center;gap:12px}
+.sub{color:#4a6a8a;font-size:.85rem;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px}
+.card{background:rgba(13,17,23,.85);border:1px solid rgba(0,242,255,.12);border-radius:10px;overflow:hidden;transition:.2s}
+.card:hover{border-color:rgba(0,242,255,.4)}
+.card img{width:100%;display:block;cursor:pointer}
+.card .info{padding:8px 12px;font-size:.75rem;color:#4a6a8a;display:flex;justify-content:space-between}
+.nav{display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+.nav a{text-decoration:none;padding:8px 16px;border-radius:8px;font-size:.85rem;border:1px solid rgba(0,242,255,.2);color:#00f2ff;transition:.2s}
+.nav a:hover{background:rgba(0,242,255,.1)}
+.empty{text-align:center;padding:60px;color:#4a6a8a}
+.loading{text-align:center;padding:40px;color:#4a6a8a}
+#lightbox{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.9);z-index:999;justify-content:center;align-items:center;cursor:pointer}
+#lightbox img{max-width:95%;max-height:95%;border-radius:8px}
+</style></head><body>
+<div class="nav">
+  <a href="/">← Dashboard</a>
+  <a href="/monitor">📺 Live Monitor</a>
+  <a href="/swarm-hub">🏪 Swarm Hub</a>
+  <a href="javascript:captureNow()">📸 Capture Now</a>
+</div>
+<h1><span class="material-symbols-outlined" style="color:#2ecc71;font-size:2rem">photo_library</span> Screenshot History</h1>
+<div class="sub">Last 50 captures — auto cleanup | <span id="count">0</span> screenshots</div>
+<div id="grid" class="grid"><div class="loading">Loading...</div></div>
+<div id="lightbox" onclick="this.style.display='none'"><img id="lightbox-img"></div>
+<script>
+async function load(){
+  try{
+    const r=await fetch('/api/screenshots/list');
+    const d=await r.json();
+    if(!d.success){document.getElementById('grid').innerHTML='<div class=empty>Failed to load</div>';return;}
+    document.getElementById('count').textContent=d.screenshots.length;
+    if(!d.screenshots.length){document.getElementById('grid').innerHTML='<div class=empty>📸 No screenshots yet. Click "Capture Now" to take the first one.</div>';return;}
+    document.getElementById('grid').innerHTML=d.screenshots.map(s => {
+      const time=new Date(s.timestamp).toLocaleString('ru-RU');
+      return '<div class=card><img src="'+s.file+'" onclick="showLightbox(\''+s.file+'\')" loading=lazy><div class=info><span>'+s.name.replace(/_/g,' ')+'</span><span>'+time+'</span></div></div>';
+    }).join('');
+  }catch(e){document.getElementById('grid').innerHTML='<div class=empty>Error: '+e.message+'</div>';}
+}
+function showLightbox(src){document.getElementById('lightbox-img').src=src;document.getElementById('lightbox').style.display='flex';}
+async function captureNow(){
+  const btn=event.target;btn.textContent='⏳ Capturing...';btn.style.opacity='0.5';
+  try{
+    const r=await fetch('/api/screenshot/capture',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});
+    const d=await r.json();
+    if(d.success){alert('Captured '+d.captures.length+' screenshots!');load();}
+    else alert('Error: '+JSON.stringify(d));
+  }catch(e){alert('Error: '+e.message);}
+  btn.textContent='📸 Capture Now';btn.style.opacity='1';
+}
+load();
+</script>
+</body></html>

@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ULEY-9 // PROMPT_NOTEPAD</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Space+Grotesk:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background-color:#080301;background-image:radial-gradient(circle at center,rgba(0,255,204,0.08) 0%,transparent 70%);color:#c8d6e5;font-family:'Space Grotesk',sans-serif;min-height:100vh;display:flex;flex-direction:column;padding:24px;align-items:center;}
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-thumb{background:#0ff3}
+.mono{font-family:'JetBrains Mono',monospace}
+.mat-icon{font-size:16px;}
+.mat-icon-sm{font-size:14px;}
+
+.header{text-align:center;margin-bottom:20px;}
+.header h1{font-size:1.8rem;font-weight:900;letter-spacing:5px;color:#00ffcc;text-transform:uppercase;text-shadow:0 0 10px rgba(0,255,204,0.3);}
+.header p{font-size:10px;letter-spacing:3px;color:rgba(255,255,255,0.35);margin-top:4px;}
+
+.container{width:100%;max-width:960px;background:rgba(10,20,30,0.85);border:1px solid rgba(0,255,204,0.25);border-radius:8px;padding:20px;display:flex;flex-direction:column;gap:14px;box-shadow:0 10px 40px rgba(0,0,0,0.6);}
+
+/* ROW 1: primary action buttons */
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;}
+
+.btn{display:flex;align-items:center;gap:6px;padding:8px 16px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;border:1px solid;cursor:pointer;border-radius:4px;transition:all 0.2s;background:rgba(0,0,0,0.4);white-space:nowrap;}
+.btn:hover{filter:brightness(1.3);}
+.btn.mic{border-color:#00ffcc;color:#00ffcc;}
+.btn.mic.active{background:#ff4757;border-color:#ff4757;color:#fff;animation:pulse 1.5s infinite;}
+.btn.speak{border-color:#f4d03f;color:#f4d03f;}
+.btn.stop{border-color:#ff4757;color:#ff4757;}
+.btn.copy{border-color:#bf5af2;color:#bf5af2;}
+.btn.clear{border-color:rgba(255,255,255,0.25);color:rgba(255,255,255,0.5);}
+
+@keyframes pulse{
+    0%{box-shadow:0 0 0 0 rgba(255,71,87,0.4);}
+    70%{box-shadow:0 0 0 12px rgba(255,71,87,0);}
+    100%{box-shadow:0 0 0 0 rgba(255,71,87,0);}
+}
+
+/* ROW 2: voice controls */
+.voice-row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:10px 12px;background:rgba(0,255,204,0.03);border:1px solid rgba(0,255,204,0.1);border-radius:4px;}
+.ctrl-label{font-size:9px;letter-spacing:2px;color:rgba(255,255,255,0.4);text-transform:uppercase;}
+.voice-select{background:#050a10;border:1px solid rgba(0,255,204,0.3);color:#e8f0fe;padding:5px 8px;border-radius:4px;font-size:11px;outline:none;max-width:220px;}
+.slider-wrap{display:flex;align-items:center;gap:6px;font-size:10px;color:#0ff;}
+.slider-wrap input[type=range]{width:80px;accent-color:#00ffcc;}
+.num-input{width:40px;background:#0a1628;border:1px solid rgba(0,255,204,0.3);color:#0ff;font-family:'JetBrains Mono';text-align:center;padding:3px;border-radius:3px;font-size:11px;outline:none;}
+.btn-test{display:flex;align-items:center;gap:5px;padding:5px 12px;font-size:10px;font-weight:700;letter-spacing:1px;border:1px solid #f4d03f;color:#f4d03f;background:transparent;cursor:pointer;border-radius:4px;transition:all .2s;}
+.btn-test:hover{background:#f4d03f;color:#000;}
+
+textarea{width:100%;height:460px;background:#040c14;border:1px solid rgba(0,255,204,0.15);border-radius:4px;padding:20px;font-size:16px;color:#e8f0fe;font-family:'Space Grotesk',sans-serif;resize:vertical;outline:none;line-height:1.7;}
+textarea:focus{border-color:rgba(0,255,204,0.5);}
+textarea::placeholder{color:rgba(255,255,255,0.2);}
+
+.status-bar{font-size:9px;letter-spacing:2px;color:rgba(255,255,255,0.3);display:flex;gap:20px;}
+.status-bar span{color:#00ffcc;}
+</style>
+</head>
+<body>
+
+<div class="header">
+    <h1>PROMPT_DICTAPHONE</h1>
+    <p class="mono">VOICE-TO-TEXT GENERATION BUFFER // ULEY-9 SWARM</p>
+</div>
+
+<div class="container">
+
+    <!-- ROW 1: Primary actions -->
+    <div class="row">
+        <button class="btn mic" id="mic-btn" onclick="toggleMic()">
+            <span class="material-symbols-outlined mat-icon">mic</span> DICTATE
+        </button>
+        <button class="btn speak" onclick="speakText()">
+            <span class="material-symbols-outlined mat-icon">volume_up</span> READ ALOUD
+        </button>
+        <button class="btn stop" onclick="stopSpeak()">
+            <span class="material-symbols-outlined mat-icon">stop_circle</span> STOP
+        </button>
+        <button class="btn copy" onclick="copyText()">
+            <span class="material-symbols-outlined mat-icon">content_copy</span> COPY
+        </button>
+        <button class="btn clear" onclick="clearText()">
+            <span class="material-symbols-outlined mat-icon">delete_sweep</span> CLEAR
+        </button>
+    </div>
+
+    <!-- ROW 2: Voice settings -->
+    <div class="voice-row">
+        <div>
+            <div class="ctrl-label">VOICE</div>
+            <select id="voice-select" class="voice-select" onchange="previewVoiceName()" title="Select Voice" aria-label="Select Voice"></select>
+        </div>
+        <button class="btn-test" onclick="testVoice()">
+            <span class="material-symbols-outlined mat-icon-sm">record_voice_over</span> TEST
+        </button>
+        <div class="slider-wrap">
+            <span class="ctrl-label">SPEED:</span>
+            <input type="range" id="speed-slider" min="50" max="200" value="110" oninput="document.getElementById('speed-val').textContent=this.value+'%'" title="Voice Speed" aria-label="Voice Speed">
+            <span id="speed-val" style="min-width:35px">110%</span>
+        </div>
+        <div class="slider-wrap">
+            <span class="ctrl-label">PAUSE MIC:</span>
+            <input class="num-input" type="number" id="silence-delay" value="3" min="1" max="10" title="Silence Delay" aria-label="Silence Delay">
+            <span class="ctrl-label">SEC</span>
+        </div>
+    </div>
+
+    <!-- TEXT AREA -->
+    <textarea id="text-editor" placeholder="Нажми DICTATE и начинай говорить..."></textarea>
+
+    <div class="status-bar mono">
+        BUFFER STATUS: <span id="status-txt">IDLE</span>
+        &nbsp;|&nbsp; CHARS: <span id="char-count">0</span>
+        &nbsp;|&nbsp; VOICE: <span id="voice-name-label">--</span>
+    </div>
+
+</div>
+
+<script>
+// ========== VOICES ==========
+let voicesList = [];
+
+function loadVoices() {
+    const select = document.getElementById('voice-select');
+    voicesList = speechSynthesis.getVoices();
+    if (voicesList.length === 0) return;
+    
+    // Sort: RU/LV first, then Google RU to very top
+    voicesList.sort((a, b) => {
+        const aG = a.name.toLowerCase().includes('google') && a.lang.includes('ru');
+        const bG = b.name.toLowerCase().includes('google') && b.lang.includes('ru');
+        if (aG && !bG) return -1;
+        if (!aG && bG) return 1;
+        const aFav = a.lang.includes('ru') || a.lang.includes('lv');
+        const bFav = b.lang.includes('ru') || b.lang.includes('lv');
+        if (aFav && !bFav) return -1;
+        if (!aFav && bFav) return 1;
+        return a.name.localeCompare(b.name);
+    });
+    
+    select.innerHTML = '';
+    let defaultIdx = 0;
+    voicesList.forEach((v, i) => {
+        const opt = document.createElement('option');
+        opt.value = i;
+        opt.textContent = `${v.name} (${v.lang})`;
+        opt.dataset.name = v.name;
+        select.appendChild(opt);
+        // Auto-select Google Russian
+        if (v.name.toLowerCase().includes('google') && v.lang.includes('ru')) {
+            defaultIdx = i;
+        }
+    });
+    select.selectedIndex = defaultIdx;
+    previewVoiceName();
+}
+
+function previewVoiceName() {
+    const sel = document.getElementById('voice-select');
+    const name = sel.options[sel.selectedIndex]?.dataset.name || '--';
+    document.getElementById('voice-name-label').textContent = name;
+}
+
+function getSelectedVoice() {
+    const sel = document.getElementById('voice-select');
+    if (!sel.options.length) return null;
+    const name = sel.options[sel.selectedIndex]?.dataset.name;
+    return speechSynthesis.getVoices().find(v => v.name === name) || null;
+}
+
+function getRate() {
+    return parseFloat(document.getElementById('speed-slider').value) / 100;
+}
+
+speechSynthesis.onvoiceschanged = loadVoices;
+setTimeout(loadVoices, 300);
+setTimeout(loadVoices, 1000);
+
+// ========== STT ==========
+let recognition = null;
+let isRecording = false;
+let finalTranscript = '';
+let silenceTimer = null;
+
+if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    recognition = new SR();
+    recognition.lang = 'ru-RU';
+    recognition.continuous = true;
+    recognition.interimResults = true;
+
+    recognition.onstart = () => {
+        finalTranscript = document.getElementById('text-editor').value;
+        setStatus('🔴 REC');
+    };
+
+    recognition.onresult = (e) => {
+        let interim = '';
+        let currentFinal = '';
+        for (let i = e.resultIndex; i < e.results.length; i++) {
+            if (e.results[i].isFinal) currentFinal += e.results[i][0].transcript + ' ';
+            else interim += e.results[i][0].transcript;
+        }
+        finalTranscript += currentFinal;
+        const ta = document.getElementById('text-editor');
+        ta.value = finalTranscript + interim;
+        updateCharCount();
+
+        clearTimeout(silenceTimer);
+        const delay = (parseInt(document.getElementById('silence-delay').value) || 3) * 1000;
+        silenceTimer = setTimeout(() => { toggleMic(false); }, delay);
+    };
+
+    recognition.onerror = (e) => { if (e.error !== 'no-speech') toggleMic(false); };
+    recognition.onend = () => { if (isRecording) try { recognition.start(); } catch(e){} };
+}
+
+function toggleMic(force=null) {
+    if (!recognition) return alert('Браузер не поддерживает голосовой ввод!');
+    isRecording = force !== null ? force : !isRecording;
+    const btn = document.getElementById('mic-btn');
+    clearTimeout(silenceTimer);
+
+    if (isRecording) {
+        btn.classList.add('active');
+        btn.innerHTML = '<span class="material-symbols-outlined" style="font-size:16px">mic</span> RECORDING...';
+        recognition.start();
+    } else {
+        btn.classList.remove('active');
+        btn.innerHTML = '<span class="material-symbols-outlined" style="font-size:16px">mic</span> DICTATE';
+        setStatus('IDLE');
+        try { recognition.stop(); } catch(e){}
+    }
+}
+
+// ========== TTS ==========
+function speakText() {
+    const text = document.getElementById('text-editor').value.trim();
+    if (!text) return;
+    speechSynthesis.cancel();
+
+    // Split text into chunks (sentences) to avoid TTS length limits
+    const chunks = text.match(/[^.!?]+[.!?]+|\s*[^.!?]+$/g) || [text];
+    let currentChunk = 0;
+
+    function playNextChunk() {
+        if (currentChunk >= chunks.length) {
+            setStatus('IDLE');
+            return;
+        }
+        const u = new SpeechSynthesisUtterance(chunks[currentChunk].trim());
+        u.lang = 'ru-RU';
+        u.rate = getRate();
+        const v = getSelectedVoice();
+        if (v) u.voice = v;
+        
+        u.onstart = () => setStatus(`🔊 READING... (${currentChunk + 1}/${chunks.length})`);
+        u.onend = () => {
+            currentChunk++;
+            playNextChunk();
+        };
+        u.onerror = () => {
+            setStatus('IDLE');
+        };
+        speechSynthesis.speak(u);
+    }
+    
+    playNextChunk();
+}
+
+function stopSpeak() {
+    speechSynthesis.cancel();
+    setStatus('IDLE');
+}
+
+function testVoice() {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance('Привет! Это тест голоса. Системы роя ULEY-9 активны.');
+    u.lang = 'ru-RU';
+    u.rate = getRate();
+    const v = getSelectedVoice();
+    if (v) u.voice = v;
+    speechSynthesis.speak(u);
+}
+
+// ========== UTILS ==========
+function copyText() {
+    const text = document.getElementById('text-editor').value;
+    navigator.clipboard.writeText(text).then(() => {
+        const btn = document.querySelector('.btn.copy');
+        const orig = btn.innerHTML;
+        btn.innerHTML = '<span class="material-symbols-outlined" style="font-size:16px">check</span> COPIED!';
+        setTimeout(() => btn.innerHTML = orig, 2000);
+    });
+}
+
+function clearText() {
+    document.getElementById('text-editor').value = '';
+    finalTranscript = '';
+    updateCharCount();
+}
+
+function setStatus(txt) {
+    document.getElementById('status-txt').textContent = txt;
+}
+
+function updateCharCount() {
+    const len = document.getElementById('text-editor').value.length;
+    document.getElementById('char-count').textContent = len;
+}
+
+document.getElementById('text-editor').addEventListener('input', updateCharCount);
+</script>
+</body>
+</html>

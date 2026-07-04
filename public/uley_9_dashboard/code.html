@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Uley-9 Dashboard</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&amp;family=Inter:wght@400&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "surface": "#10141a",
+                        "on-primary-container": "#006a71",
+                        "error-container": "#93000a",
+                        "on-error-container": "#ffdad6",
+                        "error": "#ffb4ab",
+                        "surface-variant": "#31353c",
+                        "tertiary-container": "#ffcfd2",
+                        "on-tertiary-container": "#c0003e",
+                        "on-secondary-fixed-variant": "#074f56",
+                        "on-secondary-container": "#85bfc7",
+                        "tertiary-fixed": "#ffdadb",
+                        "background": "#10141a",
+                        "surface-container-lowest": "#0a0e14",
+                        "surface-dim": "#10141a",
+                        "on-secondary": "#00363c",
+                        "on-primary": "#00363a",
+                        "on-tertiary-fixed-variant": "#91002d",
+                        "on-error": "#690005",
+                        "inverse-on-surface": "#2d3137",
+                        "inverse-primary": "#00696f",
+                        "secondary": "#96d0d8",
+                        "surface-container": "#1c2026",
+                        "on-background": "#dfe2eb",
+                        "surface-container-high": "#262a31",
+                        "on-tertiary": "#67001d",
+                        "on-surface-variant": "#b9cacb",
+                        "on-tertiary-fixed": "#40000f",
+                        "on-secondary-fixed": "#001f23",
+                        "inverse-surface": "#dfe2eb",
+                        "surface-container-low": "#181c22",
+                        "surface-tint": "#00dbe7",
+                        "on-primary-fixed-variant": "#004f54",
+                        "secondary-fixed-dim": "#96d0d8",
+                        "on-surface": "#dfe2eb",
+                        "tertiary": "#fff5f5",
+                        "secondary-fixed": "#b1edf5",
+                        "outline-variant": "#3a494b",
+                        "outline": "#849495",
+                        "surface-container-highest": "#31353c",
+                        "primary-container": "#00f2ff",
+                        "primary-fixed-dim": "#00dbe7",
+                        "on-primary-fixed": "#002022",
+                        "primary": "#e1fdff",
+                        "surface-bright": "#353940",
+                        "tertiary-fixed-dim": "#ffb2b8",
+                        "secondary-container": "#074f56",
+                        "primary-fixed": "#74f5ff"
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    spacing: {
+                        "unit": "4px",
+                        "margin": "24px",
+                        "gutter": "16px",
+                        "container-padding": "32px"
+                    },
+                    fontFamily: {
+                        "body-md": ["Inter"],
+                        "headline-lg": ["Space Grotesk"],
+                        "data-mono": ["Space Grotesk"],
+                        "label-caps": ["Space Grotesk"],
+                        "headline-md": ["Space Grotesk"]
+                    },
+                    fontSize: {
+                        "body-md": ["16px", { lineHeight: "1.6", letterSpacing: "0em", fontWeight: "400" }],
+                        "headline-lg": ["48px", { lineHeight: "1.1", letterSpacing: "-0.02em", fontWeight: "700" }],
+                        "data-mono": ["14px", { lineHeight: "1", letterSpacing: "0.1em", fontWeight: "500" }],
+                        "label-caps": ["12px", { lineHeight: "1", letterSpacing: "0.2em", fontWeight: "700" }],
+                        "headline-md": ["24px", { lineHeight: "1.2", letterSpacing: "0.05em", fontWeight: "600" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        body {
+            background-color: #020808;
+            background-image: 
+                linear-gradient(rgba(0, 242, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 242, 255, 0.03) 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+        .glow-cyan {
+            box-shadow: 0 0 15px rgba(0, 242, 255, 0.3);
+        }
+        .glow-text-cyan {
+            text-shadow: 0 0 10px rgba(0, 242, 255, 0.7);
+        }
+        .hud-border {
+            position: relative;
+        }
+        .hud-border::before, .hud-border::after {
+            content: '';
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            border: 1px solid rgba(0, 242, 255, 0.5);
+            pointer-events: none;
+        }
+        .hud-border::before {
+            top: -1px; left: -1px;
+            border-right: none; border-bottom: none;
+        }
+        .hud-border::after {
+            bottom: -1px; right: -1px;
+            border-left: none; border-top: none;
+        }
+    </style>
+</head>
+<body class="text-on-background min-h-screen flex flex-col overflow-hidden selection:bg-cyan-500/30">
+<!-- TopAppBar -->
+<header class="bg-slate-950/80 backdrop-blur-lg font-['Space_Grotesk'] tracking-widest uppercase text-xs border-b border-cyan-500/30 shadow-[0_4px_20px_rgba(0,242,255,0.1)] flex justify-between items-center w-full px-6 h-16 fixed top-0 left-0 right-0 z-50">
+<div class="flex items-center gap-4">
+<span class="text-2xl font-black text-cyan-400 drop-shadow-[0_0_10px_rgba(0,242,255,0.7)] tracking-tighter">ULEY-9</span>
+</div>
+<div class="flex items-center gap-6">
+<div class="flex items-center gap-2 px-4 py-1.5 bg-cyan-500/10 border border-cyan-500/30 rounded-sm">
+<span class="w-2 h-2 rounded-full bg-cyan-400 glow-cyan"></span>
+<span class="text-cyan-400 font-label-caps text-label-caps">ШЕФ: МИКРОФОН ON</span>
+</div>
+<div class="flex gap-4 text-cyan-400">
+<button class="hover:bg-cyan-500/10 hover:text-cyan-300 transition-all p-2 rounded-sm"><span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">settings</span></button>
+<button class="hover:bg-cyan-500/10 hover:text-cyan-300 transition-all p-2 rounded-sm"><span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">notifications_active</span></button>
+</div>
+</div>
+</header>
+<div class="flex flex-1 pt-16 pb-12 overflow-hidden relative">
+<!-- SideNavBar -->
+<nav class="hidden md:flex bg-slate-950/90 backdrop-blur-2xl font-['Space_Grotesk'] uppercase text-[10px] font-bold tracking-tight w-64 border-r border-cyan-500/30 shadow-[10px_0_30px_rgba(0,0,0,0.5)] fixed left-0 top-16 bottom-0 flex-col pt-4 z-40">
+<div class="px-6 mb-8">
+<h2 class="text-cyan-400 font-bold mb-1 tracking-widest">AGENT_MANIFEST</h2>
+<div class="flex items-center gap-2">
+<span class="w-1.5 h-1.5 bg-green-500 rounded-full animate-pulse shadow-[0_0_8px_rgba(34,197,94,0.8)]"></span>
+<span class="text-cyan-700/80 text-[9px]">STATUS: ACTIVE</span>
+</div>
+</div>
+<div class="flex-1 overflow-y-auto overflow-x-hidden">
+<ul class="space-y-1">
+<li>
+<a class="flex items-center gap-3 px-6 py-3 bg-cyan-500/20 text-cyan-300 border-l-4 border-cyan-400 shadow-[inset_0_0_15px_rgba(0,242,255,0.2)]" href="#">
+<span class="material-symbols-outlined text-lg">architecture</span>
+<span>Architect</span>
+</a>
+</li>
+<li>
+<a class="flex items-center gap-3 px-6 py-3 text-cyan-700/60 hover:text-cyan-400 hover:bg-cyan-900/20 transition-colors duration-150 border-l-4 border-transparent" href="#">
+<span class="material-symbols-outlined text-lg">code</span>
+<span>Coder</span>
+</a>
+</li>
+<li>
+<a class="flex items-center gap-3 px-6 py-3 text-cyan-700/60 hover:text-cyan-400 hover:bg-cyan-900/20 transition-colors duration-150 border-l-4 border-transparent" href="#">
+<span class="material-symbols-outlined text-lg">psychology</span>
+<span>ML_Engineer</span>
+</a>
+</li>
+<li>
+<a class="flex items-center gap-3 px-6 py-3 text-cyan-700/60 hover:text-cyan-400 hover:bg-cyan-900/20 transition-colors duration-150 border-l-4 border-transparent" href="#">
+<span class="material-symbols-outlined text-lg">security</span>
+<span>Security</span>
+</a>
+</li>
+<li>
+<a class="flex items-center gap-3 px-6 py-3 text-cyan-700/60 hover:text-cyan-400 hover:bg-cyan-900/20 transition-colors duration-150 border-l-4 border-transparent" href="#">
+<span class="material-symbols-outlined text-lg">skull</span>
+<span>Pirate</span>
+</a>
+</li>
+<li>
+<a class="flex items-center gap-3 px-6 py-3 text-cyan-700/60 hover:text-cyan-400 hover:bg-cyan-900/20 transition-colors duration-150 border-l-4 border-transparent" href="#">
+<span class="material-symbols-outlined text-lg">hub</span>
+<span>Integrator</span>
+</a>
+</li>
+<li>
+<a class="flex items-center gap-3 px-6 py-3 text-cyan-700/60 hover:text-cyan-400 hover:bg-cyan-900/20 transition-colors duration-150 border-l-4 border-transparent" href="#">
+<span class="material-symbols-outlined text-lg">speed</span>
+<span>Optimizator</span>
+</a>
+</li>
+<li>
+<a class="flex items-center gap-3 px-6 py-3 text-cyan-700/60 hover:text-cyan-400 hover:bg-cyan-900/20 transition-colors duration-150 border-l-4 border-transparent" href="#">
+<span class="material-symbols-outlined text-lg">terminal</span>
+<span>Tester</span>
+</a>
+</li>
+</ul>
+</div>
+<div class="p-6 mt-auto border-t border-cyan-500/20">
+<div class="px-4 py-2 border border-cyan-500/30 text-cyan-500/50 text-[9px] text-center mb-4">
+                    AUTONOMOUS_MODE: OFF
+                </div>
+<a class="flex items-center gap-3 text-cyan-700/60 hover:text-cyan-400 hover:bg-cyan-900/20 transition-colors duration-150 px-2 py-1" href="#">
+<span class="material-symbols-outlined text-lg">settings</span>
+<span>Settings</span>
+</a>
+</div>
+</nav>
+<!-- Main Content Area -->
+<main class="flex-1 ml-0 md:ml-64 p-gutter lg:p-margin flex flex-col lg:flex-row gap-gutter lg:gap-margin overflow-y-auto">
+<!-- Center Canvas -->
+<div class="flex-1 flex flex-col gap-margin">
+<!-- Voice Waveform Module -->
+<div class="bg-surface/60 backdrop-blur-md border border-cyan-500/20 rounded-sm p-6 hud-border h-64 flex flex-col items-center justify-center relative overflow-hidden group">
+<div class="absolute inset-0 bg-gradient-to-b from-cyan-500/5 to-transparent opacity-50"></div>
+<div class="relative z-10 flex flex-col items-center">
+<div class="flex items-center gap-1 h-24 mb-6">
+<div class="w-2 h-16 bg-cyan-400/80 rounded-full glow-cyan"></div>
+<div class="w-2 h-24 bg-cyan-400 rounded-full glow-cyan shadow-[0_0_20px_#00F2FF]"></div>
+<div class="w-2 h-12 bg-cyan-400/60 rounded-full"></div>
+<div class="w-2 h-20 bg-cyan-400/90 rounded-full glow-cyan"></div>
+<div class="w-2 h-8 bg-cyan-400/40 rounded-full"></div>
+<div class="w-2 h-16 bg-cyan-400/80 rounded-full glow-cyan"></div>
+<div class="w-2 h-24 bg-cyan-400 rounded-full glow-cyan shadow-[0_0_20px_#00F2FF]"></div>
+</div>
+<span class="font-data-mono text-data-mono text-cyan-300 glow-text-cyan">ШЕФ: МИКРОФОН ON</span>
+</div>
+</div>
+<!-- Quick Launch Grid -->
+<div>
+<h3 class="font-label-caps text-label-caps text-on-surface-variant mb-4 flex items-center gap-2">
+<span class="w-1 h-4 bg-cyan-500/50"></span>
+                        QUICK LAUNCH
+                    </h3>
+<div class="grid grid-cols-2 lg:grid-cols-4 gap-unit">
+<!-- Module 1 -->
+<div class="bg-surface/80 border border-cyan-500/10 p-4 hover:border-cyan-400/50 hover:bg-cyan-900/10 transition-all cursor-pointer group relative overflow-hidden">
+<div class="absolute inset-0 bg-gradient-to-r from-cyan-500/0 via-cyan-500/5 to-cyan-500/0 -translate-x-full group-hover:translate-x-full transition-transform duration-1000"></div>
+<div class="flex flex-col items-center justify-center gap-3">
+<div class="w-10 h-10 rounded-full border border-cyan-500/30 flex items-center justify-center text-cyan-500 group-hover:text-cyan-300 group-hover:border-cyan-400 group-hover:glow-cyan transition-all">
+<span class="material-symbols-outlined">api</span>
+</div>
+<span class="font-data-mono text-data-mono text-on-surface-variant group-hover:text-cyan-100">Stitch</span>
+</div>
+</div>
+<!-- Module 2 -->
+<div class="bg-surface/80 border border-cyan-500/10 p-4 hover:border-cyan-400/50 hover:bg-cyan-900/10 transition-all cursor-pointer group relative overflow-hidden">
+<div class="absolute inset-0 bg-gradient-to-r from-cyan-500/0 via-cyan-500/5 to-cyan-500/0 -translate-x-full group-hover:translate-x-full transition-transform duration-1000"></div>
+<div class="flex flex-col items-center justify-center gap-3">
+<div class="w-10 h-10 rounded-full border border-cyan-500/30 flex items-center justify-center text-cyan-500 group-hover:text-cyan-300 group-hover:border-cyan-400 group-hover:glow-cyan transition-all">
+<span class="material-symbols-outlined">flight_takeoff</span>
+</div>
+<span class="font-data-mono text-data-mono text-on-surface-variant group-hover:text-cyan-100">Antigravity</span>
+</div>
+</div>
+<!-- Module 3 -->
+<div class="bg-surface/80 border border-cyan-500/10 p-4 hover:border-cyan-400/50 hover:bg-cyan-900/10 transition-all cursor-pointer group relative overflow-hidden">
+<div class="absolute inset-0 bg-gradient-to-r from-cyan-500/0 via-cyan-500/5 to-cyan-500/0 -translate-x-full group-hover:translate-x-full transition-transform duration-1000"></div>
+<div class="flex flex-col items-center justify-center gap-3">
+<div class="w-10 h-10 rounded-full border border-cyan-500/30 flex items-center justify-center text-cyan-500 group-hover:text-cyan-300 group-hover:border-cyan-400 group-hover:glow-cyan transition-all">
+<span class="material-symbols-outlined">javascript</span>
+</div>
+<span class="font-data-mono text-data-mono text-on-surface-variant group-hover:text-cyan-100">NestJS</span>
+</div>
+</div>
+<!-- Module 4 -->
+<div class="bg-surface/80 border border-cyan-500/10 p-4 hover:border-cyan-400/50 hover:bg-cyan-900/10 transition-all cursor-pointer group relative overflow-hidden">
+<div class="absolute inset-0 bg-gradient-to-r from-cyan-500/0 via-cyan-500/5 to-cyan-500/0 -translate-x-full group-hover:translate-x-full transition-transform duration-1000"></div>
+<div class="flex flex-col items-center justify-center gap-3">
+<div class="w-10 h-10 rounded-full border border-cyan-500/30 flex items-center justify-center text-cyan-500 group-hover:text-cyan-300 group-hover:border-cyan-400 group-hover:glow-cyan transition-all">
+<span class="material-symbols-outlined">view_in_ar</span>
+</div>
+<span class="font-data-mono text-data-mono text-on-surface-variant group-hover:text-cyan-100">Portainer</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Right Sidebar Panel -->
+<aside class="w-full lg:w-80 flex flex-col gap-gutter">
+<!-- Status Badge -->
+<div class="bg-surface-container-high/80 border border-cyan-500/20 p-4 flex items-center justify-between">
+<div class="flex flex-col">
+<span class="font-label-caps text-[10px] text-cyan-700/80 mb-1">SYSTEM_STATE</span>
+<span class="font-data-mono text-data-mono text-cyan-100">OFFLINE AUTONOMOUS MODE</span>
+</div>
+<div class="w-3 h-3 rounded-full bg-green-500 shadow-[0_0_10px_#22c55e] animate-pulse"></div>
+</div>
+<!-- Terminal Log Window -->
+<div class="flex-1 bg-surface-container-lowest/90 border border-cyan-500/20 hud-border flex flex-col min-h-[300px]">
+<div class="border-b border-cyan-500/20 p-2 flex items-center justify-between bg-surface-container/50">
+<span class="font-label-caps text-[10px] text-cyan-500/70">SYS_LOG // TERMINAL</span>
+<span class="material-symbols-outlined text-cyan-500/50 text-sm">filter_list</span>
+</div>
+<div class="flex-1 p-4 font-mono text-[11px] text-cyan-600/80 overflow-y-auto space-y-2">
+<div class="flex gap-2">
+<span class="text-cyan-800">[14:02:01]</span>
+<span class="text-cyan-400">INIT: Base systems online.</span>
+</div>
+<div class="flex gap-2">
+<span class="text-cyan-800">[14:02:05]</span>
+<span>Loading agent profiles...</span>
+</div>
+<div class="flex gap-2">
+<span class="text-cyan-800">[14:02:12]</span>
+<span class="text-green-500/80">SUCCESS: Architect bound to core.</span>
+</div>
+<div class="flex gap-2">
+<span class="text-cyan-800">[14:02:18]</span>
+<span class="text-yellow-500/80">WARN: Network latency spike detected (42ms).</span>
+</div>
+<div class="flex gap-2">
+<span class="text-cyan-800">[14:02:22]</span>
+<span>Awaiting voice command input...</span>
+</div>
+<div class="flex gap-2">
+<span class="text-cyan-800">[14:03:00]</span>
+<span class="text-cyan-300">MIC_ENGAGED: Recording stream active.</span>
+</div>
+<div class="flex gap-2 opacity-50">
+<span class="text-cyan-800">[14:03:01]</span>
+<span class="animate-pulse">_</span>
+</div>
+</div>
+</div>
+</aside>
+</main>
+</div>
+<!-- BottomNavBar -->
+<nav class="bg-cyan-950/10 backdrop-blur-md font-['Space_Grotesk'] text-[9px] tracking-widest font-black border-t border-cyan-500/30 shadow-[0_-10px_30px_rgba(0,242,255,0.05)] fixed bottom-0 left-0 w-full z-50 flex justify-around items-center h-12 px-10">
+<a class="flex flex-col items-center justify-center text-cyan-800/80 hover:text-cyan-400 hover:drop-shadow-[0_0_5px_#00F2FF] transition-all group" href="#">
+<span class="material-symbols-outlined text-lg mb-0.5 group-hover:scale-110 transition-transform">shopping_cart</span>
+<span>WooCommerce</span>
+</a>
+<a class="flex flex-col items-center justify-center text-cyan-800/80 hover:text-cyan-400 hover:drop-shadow-[0_0_5px_#00F2FF] transition-all group" href="#">
+<span class="material-symbols-outlined text-lg mb-0.5 group-hover:scale-110 transition-transform">developer_mode</span>
+<span>Flutter SDK</span>
+</a>
+<a class="flex flex-col items-center justify-center bg-cyan-400/20 text-cyan-300 rounded-sm px-6 py-1 border border-cyan-400/30 glow-cyan" href="#">
+<span class="material-symbols-outlined text-lg mb-0.5" style="font-variation-settings: 'FILL' 1;">memory</span>
+<span>AI BRAIN: LOCAL</span>
+</a>
+</nav>
+</body></html>

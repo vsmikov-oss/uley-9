@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Swarm Jobs — ULEY</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;700;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#05070a;color:#e0e0e0;font-family:'Outfit',sans-serif;padding:20px;min-height:100vh}
+h1{color:#00f2ff;font-weight:900;font-size:1.8rem;margin-bottom:4px;display:flex;align-items:center;gap:12px}
+.sub{color:#4a6a8a;font-size:.85rem;margin-bottom:20px}
+.nav{display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap}
+.nav a{text-decoration:none;padding:8px 16px;border-radius:8px;font-size:.85rem;transition:.2s}
+.nav a.delegate{background:rgba(255,200,0,.12);color:#ffc800;border:1px solid rgba(255,200,0,.25)}
+.nav a.delegate:hover{background:rgba(255,200,0,.2)}
+.nav a.msgs{background:rgba(0,242,255,.08);color:#00f2ff;border:1px solid rgba(0,242,255,.2)}
+.nav a.msgs:hover{background:rgba(0,242,255,.15)}
+.nav a.dash{background:rgba(0,242,255,.08);color:#00f2ff;border:1px solid rgba(0,242,255,.2)}
+.nav a.dash:hover{background:rgba(0,242,255,.15)}
+.stats{display:flex;gap:12px;margin-bottom:20px;flex-wrap:wrap}
+.stat{background:rgba(13,17,23,.85);border:1px solid rgba(0,242,255,.12);border-radius:10px;padding:12px 20px;text-align:center;flex:1;min-width:100px}
+.stat .num{font-size:1.8rem;font-weight:900}
+.stat .num.green{color:#2ecc71}
+.stat .num.yellow{color:#ffc800}
+.stat .num.blue{color:#00f2ff}
+.stat .num.red{color:#ff4757}
+.stat .lbl{font-size:.7rem;text-transform:uppercase;color:#4a6a8a;letter-spacing:1px;margin-top:2px}
+.job{background:rgba(13,17,23,.85);border:1px solid rgba(0,242,255,.12);border-radius:12px;padding:16px;margin-bottom:10px;transition:.2s}
+.job:hover{border-color:rgba(0,242,255,.35)}
+.job .top{display:flex;align-items:flex-start;gap:12px;margin-bottom:8px}
+.job .icon{cursor:default;font-size:1.3rem;min-width:32px;height:32px;display:flex;align-items:center;justify-content:center;border-radius:8px}
+.job .icon.processing{background:rgba(255,200,0,.12);color:#ffc800}
+.job .icon.completed{background:rgba(46,204,113,.12);color:#2ecc71}
+.job .icon.failed{background:rgba(255,71,87,.12);color:#ff4757}
+.job .info{flex:1;min-width:0}
+.job .task{font-size:.9rem;font-weight:600;margin-bottom:2px;word-break:break-word}
+.job .task .id{color:#3a5a7a;font-size:.7rem;font-weight:400;margin-left:8px}
+.job .meta{display:flex;gap:10px;font-size:.75rem;color:#4a6a8a;flex-wrap:wrap}
+.job .meta .tag{padding:1px 8px;border-radius:4px;font-size:.7rem;font-weight:600}
+.job .meta .tag.processing{background:rgba(255,200,0,.1);color:#ffc800;border:1px solid rgba(255,200,0,.2)}
+.job .meta .tag.completed{background:rgba(46,204,113,.1);color:#2ecc71;border:1px solid rgba(46,204,113,.2)}
+.job .workers{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.job .workers .bee{background:rgba(0,242,255,.06);border:1px solid rgba(0,242,255,.1);border-radius:4px;padding:1px 6px;font-size:.65rem;color:#4a6a8a}
+.job .workers .bee.busy{background:rgba(255,200,0,.08);border-color:rgba(255,200,0,.15);color:#ffc800}
+.job .workers .bee.done{background:rgba(46,204,113,.08);border-color:rgba(46,204,113,.15);color:#2ecc71}
+.loading{text-align:center;padding:40px;color:#4a6a8a}
+@keyframes pulse{0%,100%{opacity:.3}50%{opacity:1}}
+.loading .dot{display:inline-block;animation:pulse 1.5s infinite}
+.loading .dot:nth-child(2){animation-delay:.2s}
+.loading .dot:nth-child(3){animation-delay:.4s}
+.empty{text-align:center;padding:60px;color:#4a6a8a}
+</style></head><body>
+<div class="nav">
+  <a href="/" class="dash">← Dashboard</a>
+  <a href="/api/swarm/delegate" class="delegate">🐝 Delegate Task</a>
+  <a href="/swarm" class="msgs">💬 Messages</a>
+</div>
+<h1><span class="material-symbols-outlined" style="color:#ffc800;font-size:2rem">assignment</span> Swarm Jobs</h1>
+<div class="sub">Real-time task tracking for the ULEY bee swarm</div>
+<div id="stats" class="stats"></div>
+<div id="container"><div class="loading"><div class="dot">●</div><div class="dot">●</div><div class="dot">●</div><br><span style="font-size:.85rem">Loading jobs...</span></div></div>
+<script>
+async function load(){
+  try{
+    const r = await fetch('/api/swarm/jobs');
+    const d = await r.json();
+    if(!d.success || !Array.isArray(d.jobs)) return;
+    const jobs = d.jobs;
+    const total = jobs.length;
+    const completed = jobs.filter(j => j.status === 'completed').length;
+    const processing = jobs.filter(j => j.status === 'processing').length;
+    const statsEl = document.getElementById('stats');
+    statsEl.innerHTML = '<div class=stat><div class="num blue">'+total+'</div><div class=lbl>Total Jobs</div></div><div class=stat><div class="num green">'+completed+'</div><div class=lbl>Completed</div></div><div class=stat><div class="num yellow">'+processing+'</div><div class=lbl>Processing</div></div>';
+    const container = document.getElementById('container');
+    container.innerHTML = jobs.map(j => {
+      const isProcessing = j.status === 'processing';
+      const isCompleted = j.status === 'completed';
+      const icon = isCompleted ? '✅' : '🔄';
+      const iconClass = isCompleted ? 'completed' : 'processing';
+      const workers = j.workers || {};
+      const workerIds = Object.keys(workers);
+      const busyCount = workerIds.filter(w => workers[w] === 'BUSY').length;
+      const doneCount = workerIds.filter(w => workers[w] === 'READY').length;
+      const time = isCompleted ? new Date(j.completedAt).toLocaleString('ru-RU') : (j.createdAt ? new Date(j.createdAt).toLocaleString('ru-RU') : '—');
+      const taskPreview = j.task ? j.task.substring(0, 120) + (j.task.length > 120 ? '...' : '') : '(no description)';
+      const workerHtml = workerIds.length ? workerIds.map(w => '<span class="bee '+(workers[w]==='BUSY'?'busy':'done')+'">'+w+'</span>').join('') : '<span style="color:#3a5a7a;font-size:.7rem">no workers</span>';
+      return '<div class="job"><div class="top"><div class="icon '+iconClass+'">'+icon+'</div><div class="info"><div class="task">'+taskPreview+' <span class="id">#'+j.id.substring(0,12)+'</span></div><div class="meta"><span class="tag '+(isCompleted?'completed':'processing')+'">'+j.status+'</span><span>⏱ '+time+'</span>'+(busyCount > 0 ? '<span style="color:#ffc800">🐝 '+busyCount+' busy</span>' : '')+(doneCount > 0 ? '<span style="color:#2ecc71">✅ '+doneCount+' ready</span>' : '')+'</div></div></div>'+(workerIds.length ? '<div class="workers">'+workerHtml+'</div>' : '')+'</div>';
+    }).join('');
+  }catch(e){document.getElementById('container').innerHTML='<div class=empty>⚠️ Error: '+e.message+'</div>'}
+}
+load();
+setInterval(load, 8000);
+</script>
+</body></html>

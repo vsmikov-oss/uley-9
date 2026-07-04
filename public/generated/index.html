@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SD Gallery</title>
+<style>
+body{font-family:'Segoe UI',system-ui,sans-serif;background:#0a0e17;color:#e0e0e0;padding:20px}
+h1{color:#00e5ff}
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin-top:20px}
+img{width:100%;border-radius:6px;border:1px solid rgba(255,255,255,.08)}
+.meta{font-size:.75rem;color:#8aa0b8;margin-top:4px;word-break:break-all}
+.delete-btn{background:#ff1744;color:#fff;border:none;padding:4px 10px;border-radius:4px;cursor:pointer;font-size:.75rem;margin-top:4px}
+.delete-btn:hover{background:#d50000}
+</style>
+</head>
+<body>
+<h1>Image Gallery</h1>
+<p id="status" style="color:#4a6a8a">Loading...</p>
+<div class="gallery" id="gallery"></div>
+<script>
+const API = '/proxy/gradio';
+async function loadGallery() {
+    try {
+        const r = await fetch(API + '/sdapi/v1/gallery');
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        const images = await r.json();
+        const g = document.getElementById('gallery');
+        g.innerHTML = '';
+        document.getElementById('status').textContent = images.length + ' images';
+        for (const img of images) {
+            const d = document.createElement('div');
+            d.innerHTML = `<img src="${API}${img.url}" alt=""><div class="meta">${img.filename}</div>
+                <button class="delete-btn" onclick="deleteImage('${img.filename}')">Delete</button>`;
+            g.appendChild(d);
+        }
+    } catch (e) {
+        document.getElementById('status').textContent = 'Error: ' + e.message;
+    }
+}
+async function deleteImage(name) {
+    if (!confirm('Delete ' + name + '?')) return;
+    try {
+        const r = await fetch(API + '/sdapi/v1/gallery/' + encodeURIComponent(name), { method: 'DELETE' });
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        loadGallery();
+    } catch (e) {
+        alert('Delete failed: ' + e.message);
+    }
+}
+loadGallery();
+</script>
+</body>
+</html>

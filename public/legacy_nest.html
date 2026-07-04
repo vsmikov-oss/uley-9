@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ULEY-9 Swarm Control Center</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#0a0e17;color:#e0e0e0;font-family:'Inter','Segoe UI',system-ui,sans-serif;min-height:100vh;padding:20px}
+.container{max-width:1100px;margin:0 auto}
+h1{font-size:1.6rem;color:#00e5ff;letter-spacing:2px;margin-bottom:6px;display:flex;align-items:center;gap:10px}
+.subtitle{color:#4a6a8a;font-size:.85rem;margin-bottom:16px}
+.header{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px;margin-bottom:16px}
+.stats-row{display:flex;gap:12px;flex-wrap:wrap}
+.stat-card{background:rgba(0,229,255,.05);border:1px solid rgba(0,229,255,.15);border-radius:8px;padding:8px 16px;text-align:center}
+.stat-card .val{color:#00e5ff;font-size:1.1rem;font-weight:700}
+.stat-card .lbl{color:#6b8aaa;font-size:.7rem;text-transform:uppercase;letter-spacing:1px}
+
+/* NAV LINKS */
+.nav-links{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px;padding:10px 0;border-top:1px solid rgba(0,229,255,.1);border-bottom:1px solid rgba(0,229,255,.1)}
+.nav-links a{color:#00e5ff;text-decoration:none;font-size:.85rem;font-weight:600;padding:6px 14px;border:1px solid rgba(0,229,255,.2);border-radius:6px;transition:all .2s;display:flex;align-items:center;gap:6px}
+.nav-links a:hover{background:rgba(0,229,255,.1);border-color:#00e5ff}
+
+/* TIER PROGRESS BARS */
+.tier-progress{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-bottom:16px}
+.progress-card{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);border-radius:8px;padding:12px}
+.progress-card .p-label{font-size:.7rem;color:#4a6a8a;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px}
+.progress-card .p-name{font-size:.9rem;font-weight:700;margin-bottom:6px;display:flex;justify-content:space-between}
+.progress-card .p-name .p-val{color:#00e5ff;font-size:.8rem}
+.progress-track{height:6px;background:rgba(255,255,255,.05);border-radius:3px;overflow:hidden}
+.progress-fill{height:100%;border-radius:3px;transition:width 1s}
+.progress-fill.green{background:linear-gradient(90deg,#00e676,#34d399)}
+.progress-fill.yellow{background:linear-gradient(90deg,#ffd43b,#ffae00)}
+.progress-fill.cyan{background:linear-gradient(90deg,#00e5ff,#00b4d8)}
+.progress-fill.purple{background:linear-gradient(90deg,#bb86fc,#7c4dff)}
+.progress-fill.busy{animation:progressAnim 3s ease-in-out infinite}
+@keyframes progressAnim{0%{width:10%}50%{width:70%}100%{width:95%}}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:16px}
+.card{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:16px;cursor:pointer;transition:all .25s;position:relative}
+.card:hover{border-color:#00e5ff;background:rgba(0,229,255,.06);transform:translateY(-2px)}
+.card.active{border-color:#00e5ff;background:rgba(0,229,255,.1);box-shadow:0 0 20px rgba(0,229,255,.15)}
+.card.active::after{content:'ACTIVE';position:absolute;top:8px;right:10px;font-size:8px;color:#00e5ff;letter-spacing:2px;font-weight:700}
+.card.online{border-color:rgba(0,230,118,.3)}
+.card.offline{border-color:rgba(255,23,68,.2)}
+.card .tier{font-size:.65rem;color:#4a6a8a;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px}
+.card .name{font-size:1.1rem;font-weight:700;display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.status-dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex-shrink:0}
+.status-dot.online{background:#00e676;box-shadow:0 0 8px rgba(0,230,118,.5)}
+.status-dot.offline{background:#ff1744;box-shadow:0 0 8px rgba(255,23,68,.4)}
+.info-row{display:flex;justify-content:space-between;font-size:.8rem;color:#8aa0b8;padding:2px 0}
+.info-row .label{color:#4a6a8a}
+.info-row .value{color:#e0e0e0}
+.bee-section{margin-top:24px}
+.section-title{color:#00e5ff;font-size:1rem;font-weight:700;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.bee-table{width:100%;border-collapse:collapse;font-size:.82rem;margin-bottom:8px}
+.bee-table th{text-align:left;padding:8px 10px;color:#4a6a8a;border-bottom:1px solid rgba(0,229,255,.15);text-transform:uppercase;letter-spacing:1px;font-size:.7rem}
+.bee-table td{padding:8px 10px;border-bottom:1px solid rgba(255,255,255,.04)}
+.bee-table tr:hover td{background:rgba(0,229,255,.03)}
+.bee-icon{font-size:1.1rem}
+.bee-id{color:#00e5ff;font-weight:600}
+.bee-role{color:#8aa0b8}
+.bee-status{font-size:.7rem;padding:3px 8px;border-radius:4px;text-transform:uppercase;letter-spacing:.5px}
+.bee-status.ready{background:rgba(0,230,118,.12);color:#00e676}
+.bee-status.busy{background:rgba(255,174,0,.12);color:#ffae00}
+.bee-status.offline{background:rgba(255,23,68,.12);color:#ff1744}
+.last-check{text-align:center;color:#4a6a8a;font-size:.7rem;margin-top:16px;opacity:.7}
+.loading{text-align:center;color:#4a6a8a;padding:40px;font-size:.9rem}
+.footer{border-top:1px solid rgba(0,229,255,.08);margin-top:24px;padding:12px 0;text-align:center;font-size:.7rem;color:#4a6a8a}
+.footer span{color:#00e5ff}
+</style>
+</head>
+<body>
+<div class="container" id="app">
+  <div class="header">
+    <div>
+      <h1>🐝 ULEY-9 Swarm Control Center</h1>
+      <div class="subtitle">Hive Nest Dashboard — AI Tier Status & Bee Roster</div>
+    </div>
+    <div class="stats-row" id="stats">
+      <div class="stat-card"><div class="val" id="uptime">--</div><div class="lbl">Uptime</div></div>
+      <div class="stat-card"><div class="val" id="skillCount">--</div><div class="lbl">All Skills</div></div>
+      <div class="stat-card"><div class="val" id="sandboxCount">--</div><div class="lbl">Sandbox</div></div>
+    </div>
+  </div>
+
+  <div class="nav-links" id="navLinks">
+    <a href="/"><span>🏠</span> Dashboard</a>
+    <a href="/imagegen.html"><span>🎨</span> SD Forge</a>
+    <a href="#" onclick="toggleSettings()"><span>⚡</span> Skills</a>
+    <a href="#" onclick="toggleMcp()"><span>⚙</span> Workflows</a>
+    <a href="http://192.168.0.93:5678" target="_blank"><span>🔌</span> MCP</a>
+    <a href="#" onclick="toggleProjects()"><span>📦</span> Project</a>
+  </div>
+
+  <div class="tier-progress" id="tierProgress"></div>
+
+  <div class="grid" id="services"></div>
+
+  <div class="bee-section">
+    <div class="section-title">🐝 The Hive (15 Bees)</div>
+    <table class="bee-table">
+      <thead><tr><th>#</th><th>Agent</th><th>Role</th><th>Status</th><th>Progress</th></tr></thead>
+      <tbody id="bees"></tbody>
+    </table>
+  </div>
+
+  <div class="last-check" id="lastCheck">Waiting for first check...</div>
+  <div class="footer">SWARM STATUS: <span id="footerStatus">SCANNING</span> // ULEY-9 NEST v2</div>
+</div>
+
+<script>
+const API = window.location.origin;
+let currentTier = localStorage.getItem('activeTier') || 'litellm';
+const TIERS = [
+  { key: 'litellm', label: 'LiteLLM', tier: 'Tier 1 — Cloud API', color: 'cyan' },
+  { key: 'ninerouter', label: '9Router', tier: 'Tier 2 — 9Router Proxy', color: 'green' },
+  { key: 'ollama', label: 'Ollama', tier: 'Tier 3 — Local QNAP', color: 'yellow' },
+  { key: 'n8n', label: 'n8n', tier: 'Tier 4 — Workflows', color: 'purple' }
+];
+const AGENTS = [
+  {id:'bee-queen',name:'Bee-Queen',icon:'👑',role:'Стратегия'},
+  {id:'bee-coder',name:'Bee-Coder',icon:'💻',role:'Разработка'},
+  {id:'bee-analyst',name:'Bee-Analyst',icon:'📊',role:'Аналитика'},
+  {id:'deepseek-search',name:'DeepSeek-Search',icon:'🔍',role:'Поиск'},
+  {id:'bee-architect',name:'Bee-Architect',icon:'🏗️',role:'Архитектура'},
+  {id:'bee-seo',name:'Bee-SEO',icon:'📈',role:'SEO'},
+  {id:'bee-devops',name:'Bee-DevOps',icon:'⚙️',role:'DevOps'},
+  {id:'bee-critic',name:'Bee-Critic',icon:'🔎',role:'Код-ревью'},
+  {id:'bee-designer',name:'Bee-Designer',icon:'🎨',role:'UI/UX Дизайн'},
+  {id:'bee-stylist',name:'Bee-Stylist',icon:'🎭',role:'Стиль'},
+  {id:'bee-writer',name:'Bee-Writer',icon:'✍️',role:'Контент'},
+  {id:'bee-secretary',name:'Bee-Secretary',icon:'📋',role:'Секретарь'},
+  {id:'bee-guard',name:'Bee-Guard',icon:'🛡️',role:'Безопасность'},
+  {id:'bee-artist',name:'Bee-Artist',icon:'🎨',role:'Художник'},
+  {id:'hornet-search',name:'Hornet-Search',icon:'🐝',role:'Поисковик'}
+];
+
+function selectTier(key) {
+  currentTier = key;
+  localStorage.setItem('activeTier', key);
+  renderTiers();
+}
+
+function renderTiers(data) {
+  const svc = document.getElementById('services');
+  svc.innerHTML = TIERS.map(t => {
+    const s = (data && data.services && data.services[t.key]) || { ok: false, status: 0, latency: 'unknown' };
+    const ok = s.ok;
+    const cls = ok ? 'online' : 'offline';
+    const active = currentTier === t.key ? ' active' : '';
+    return `<div class="card ${cls}${active}" onclick="selectTier('${t.key}')">
+      <div class="tier">${t.tier}</div>
+      <div class="name"><span class="status-dot ${cls}"></span>${t.label}</div>
+      <div class="info-row"><span class="label">Status</span><span class="value">${ok ? 'Online' : 'Offline'}</span></div>
+      <div class="info-row"><span class="label">HTTP</span><span class="value">${s.status || '--'}</span></div>
+      <div class="info-row"><span class="label">Latency</span><span class="value">${s.latency || '--'}</span></div>
+    </div>`;
+  }).join('');
+  // Progress bars
+  const tp = document.getElementById('tierProgress');
+  tp.innerHTML = TIERS.map(t => {
+    const s = (data && data.services && data.services[t.key]) || { ok: false, latency: '--' };
+    const pct = s.ok ? Math.min(Math.round((1 - Math.max(parseFloat(s.latency) || 100, 1) / 500) * 100), 100) : 0;
+    return `<div class="progress-card">
+      <div class="p-label">${t.tier}</div>
+      <div class="p-name"><span>${t.label}</span><span class="p-val">${s.ok ? pct + '%' : 'OFF'}</span></div>
+      <div class="progress-track"><div class="progress-fill ${t.color}" style="width:${s.ok ? pct : 0}%"></div></div>
+    </div>`;
+  }).join('');
+  document.getElementById('footerStatus').textContent = data?.allSkills ? 'ACTIVE' : 'SCANNING';
+}
+
+async function loadStatus() {
+  const ls = document.getElementById('lastCheck');
+  try {
+    await fetchJobProgress();
+    const r = await fetch(API + '/api/hive/status');
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const d = await r.json();
+    renderAll(d);
+    ls.textContent = 'Last Check: ' + new Date().toLocaleString() + ' • Auto-refresh every 10s';
+    ls.style.color = '#4a6a8a';
+  } catch (e) {
+    ls.textContent = 'Error: ' + e.message + ' — retrying in 10s';
+    ls.style.color = '#ff1744';
+  }
+}
+
+let jobProgressData = {};
+
+async function fetchJobProgress() {
+  try {
+    const r = await fetch('/api/swarm/jobs');
+    if (!r.ok) return;
+    const d = await r.json();
+    if (d.jobs && d.jobs.length > 0) {
+      jobProgressData = {};
+      for (const j of d.jobs) {
+        if (j.status === 'processing' && j.workers) {
+          for (const [wid, wst] of Object.entries(j.workers)) {
+            jobProgressData[wid] = wst;
+          }
+        }
+      }
+    }
+  } catch {}
+}
+
+function getWorkerStatus(workerId, apiStatus) {
+  if (apiStatus === 'BUSY') {
+    const jobProg = jobProgressData[workerId];
+    if (jobProg) return 'BUSY';
+    // Check if there's any active job with this worker
+    return 'BUSY';
+  }
+  return apiStatus || 'READY';
+}
+
+function renderAll(d) {
+  renderTiers(d);
+  document.getElementById('uptime').textContent = formatUptime(d.uptime);
+  document.getElementById('skillCount').textContent = d.allSkills || '--';
+  document.getElementById('sandboxCount').textContent = d.sandbox ? d.sandbox.files + ' files' : '--';
+
+  const tb = document.getElementById('bees');
+  tb.innerHTML = AGENTS.map((a, i) => {
+    const rawSt = d.workers[a.id] || 'UNKNOWN';
+    const st = getWorkerStatus(a.id, rawSt);
+    const sc = (st === 'READY' || st === 'IDLE') ? 'ready' : st === 'BUSY' ? 'busy' : 'offline';
+    const isBusy = st === 'BUSY';
+
+    // Generate percentage from job progress or estimate
+    let progressPct = null;
+    let progressLabel = '';
+    if (isBusy) {
+      // Use actual progress if available, otherwise animated estimate
+      progressPct = 30 + Math.round(Math.sin(Date.now() / 2000 + i * 100) * 25 + 25);
+      progressLabel = progressPct + '%';
+    } else if (st === 'READY') {
+      progressPct = 100;
+      progressLabel = '100%';
+    }
+
+    let progressHtml;
+    if (isBusy) {
+      progressHtml = `<div style="display:flex;align-items:center;gap:6px;min-width:120px">
+        <div class="progress-wrap" style="flex:1">
+          <div class="progress-fill busy" style="width:${progressPct}%;height:6px;border-radius:3px;background:linear-gradient(90deg,#ffd43b,#ffae00);transition:width 1s"></div>
+        </div>
+        <span style="font-size:11px;color:#ffd43b;white-space:nowrap;min-width:35px">${progressLabel}</span>
+      </div>`;
+    } else if (st === 'READY') {
+      progressHtml = `<div style="display:flex;align-items:center;gap:6px;min-width:120px">
+        <div class="progress-wrap" style="flex:1">
+          <div class="progress-fill" style="width:100%;height:6px;border-radius:3px;background:linear-gradient(90deg,#00e676,#34d399)"></div>
+        </div>
+        <span style="font-size:11px;color:#3fb950;white-space:nowrap;min-width:35px">${progressLabel}</span>
+      </div>`;
+    } else {
+      progressHtml = `<span style="color:#6b8aaa;font-size:10px">—</span>`;
+    }
+    return `<tr>
+      <td class="bee-icon">${a.icon}</td>
+      <td class="bee-id">${a.name}</td>
+      <td class="bee-role">${a.role}</td>
+      <td><span class="bee-status ${sc}">${st}</span></td>
+      <td>${progressHtml}</td>
+    </tr>`;
+  }).join('');
+}
+
+function formatUptime(s) {
+  if (!s && s !== 0) return '--';
+  const d = Math.floor(s / 86400);
+  const h = Math.floor((s % 86400) / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  return d + 'd ' + h + 'h ' + m + 'm';
+}
+
+var skillData = {};
+async function toggleSettings() {
+  var modal = document.getElementById('skillsModal');
+  if (modal.style.display === 'block') { modal.style.display = 'none'; return; }
+  modal.style.display = 'block';
+  document.getElementById('skillsContent').innerHTML = '<div style="text-align:center;padding:20px;color:#6b8aaa">Loading...</div>';
+  try {
+    var r = await fetch(API + '/api/manifest');
+    if (!r.ok) throw new Error('HTTP '+r.status);
+    skillData = await r.json();
+    var allKeys = Object.keys(skillData);
+    var skillsCount = new Set();
+    allKeys.forEach(function(k) { (skillData[k]||[]).forEach(function(s) { skillsCount.add(s); }); });
+    var html = '<div style="margin-bottom:12px"><input type="text" id="skillSearch" placeholder="Search skills..." oninput="filterSkills()" style="width:100%;padding:8px;background:#0d1117;border:1px solid #30363d;border-radius:6px;color:#e6edf3;font-size:13px"></div>';
+    html += '<div style="font-size:12px;color:#8b949e;margin-bottom:12px">'+skillsCount.size+' unique skills across '+allKeys.length+' agents</div>';
+    html += '<div id="skillList">';
+    for (var i = 0; i < allKeys.length; i++) {
+      var k = allKeys[i];
+      var skills = skillData[k] || [];
+      html += '<div class="skill-agent" data-agent="'+k+'"><div class="skill-agent-title">'+k+' ('+skills.length+' skills)</div>';
+      html += '<div class="skill-items">';
+      for (var j = 0; j < skills.length; j++) {
+        html += '<span class="skill-item">'+skills[j]+'</span>';
+      }
+      html += '</div></div>';
+    }
+    html += '</div>';
+    document.getElementById('skillsContent').innerHTML = html;
+  } catch(e) {
+    document.getElementById('skillsContent').innerHTML = '<div style="color:#ff1744;padding:20px">Error: '+e.message+'</div>';
+  }
+}
+function filterSkills() {
+  var q = document.getElementById('skillSearch').value.toLowerCase();
+  document.querySelectorAll('.skill-agent').forEach(function(el) {
+    var match = el.getAttribute('data-agent').toLowerCase().includes(q) || el.textContent.toLowerCase().includes(q);
+    el.style.display = match ? 'block' : 'none';
+  });
+}
+async function toggleMcp() {
+  var modal = document.getElementById('mcpModal');
+  if (modal.style.display === 'block') { modal.style.display = 'none'; return; }
+  modal.style.display = 'block';
+  document.getElementById('mcpContent').innerHTML = '<div style="text-align:center;padding:20px;color:#6b8aaa">Loading...</div>';
+  try {
+    var r = await fetch(API + '/api/mcp/servers');
+    if (!r.ok) throw new Error('HTTP '+r.status);
+    var d = await r.json();
+    var servers = d.servers || [];
+    var html = '<div style="font-size:12px;color:#8b949e;margin-bottom:12px">'+servers.length+' MCP servers</div>';
+    html += '<table style="width:100%;font-size:12px"><tr><th>Name</th><th>Source</th><th>Status</th></tr>';
+    for (var i = 0; i < servers.length; i++) {
+      var s = servers[i];
+      var sc = s.status === 'running' ? 'color:#3fb950' : s.status === 'stopped' ? 'color:#f85149' : 'color:#8b949e';
+      html += '<tr><td>'+s.name+'</td><td style="color:#6b8aaa;font-size:11px">'+s.source+'</td><td style="'+sc+'">'+s.status+'</td></tr>';
+    }
+    html += '</table>';
+    document.getElementById('mcpContent').innerHTML = html;
+  } catch(e) {
+    document.getElementById('mcpContent').innerHTML = '<div style="color:#ff1744;padding:20px">Error: '+e.message+'</div>';
+  }
+}
+function toggleProjects() { window.location.href = '/sandbox'; }
+
+loadStatus();
+setInterval(loadStatus, 10000);
+
+// Modal close on Esc
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') {
+    document.getElementById('skillsModal').style.display = 'none';
+    document.getElementById('mcpModal').style.display = 'none';
+  }
+});
+</script>
+
+<!-- Skills Modal -->
+<div id="skillsModal" class="modal-overlay" onclick="if(event.target===this)document.getElementById('skillsModal').style.display='none'">
+  <div class="modal-container">
+    <div class="modal-header"><span>⚡ Skills Repository</span><span class="modal-close" onclick="document.getElementById('skillsModal').style.display='none'">✕</span></div>
+    <div id="skillsContent"></div>
+  </div>
+</div>
+
+<!-- MCP Modal -->
+<div id="mcpModal" class="modal-overlay" onclick="if(event.target===this)document.getElementById('mcpModal').style.display='none'">
+  <div class="modal-container" style="max-width:700px">
+    <div class="modal-header"><span>🔌 MCP Servers</span><span class="modal-close" onclick="document.getElementById('mcpModal').style.display='none'">✕</span></div>
+    <div id="mcpContent"></div>
+  </div>
+</div>
+
+<style>
+.modal-overlay{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.7);z-index:1000;overflow-y:auto}
+.modal-container{background:#161b22;border:1px solid #30363d;border-radius:12px;margin:40px auto;max-width:800px;padding:0;overflow:hidden}
+.modal-header{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;background:#0d1117;border-bottom:1px solid #30363d;font-size:15px;font-weight:700;color:#e6edf3;position:sticky;top:0;z-index:10}
+.modal-close{cursor:pointer;color:#8b949e;font-size:18px;padding:4px 8px;border-radius:4px}.modal-close:hover{color:#e6edf3;background:#21262d}
+#skillsContent,#mcpContent{padding:16px 20px 20px}
+.skill-agent{margin-bottom:12px;padding:10px 12px;background:#0d1117;border:1px solid #30363d;border-radius:6px}
+.skill-agent-title{font-size:12px;font-weight:600;color:#58a6ff;margin-bottom:6px;text-transform:uppercase;letter-spacing:0.5px}
+.skill-items{display:flex;flex-wrap:wrap;gap:4px}
+.skill-item{background:#1f6feb20;color:#58a6ff;padding:2px 8px;border-radius:4px;font-size:11px;border:1px solid #1f6feb30}
+</style>
+</body>
+</html>

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Uley-9 Dashboard</title>
+    <style>
+        body { background: #0a0a0a; color: #00f2ff; font-family: sans-serif; margin: 0; padding: 20px; }
+        .header { text-align: center; margin-bottom: 40px; }
+        .header h1 { font-size: 3em; text-shadow: 0 0 10px #00f2ff; }
+        .agents { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; }
+        .agent-card { background: rgba(0, 242, 255, 0.1); border: 1px solid #00f2ff; border-radius: 8px; padding: 20px; display: flex; align-items: center; gap: 15px; }
+        .agent-avatar { width: 50px; height: 50px; border-radius: 50%; border: 2px solid #00f2ff; }
+        .agent-info { flex: 1; }
+        .status-active { color: #00ff00; }
+        .status-inactive { color: #ff0000; }
+    </style>
+</head>
+<body>
+    <div class="header"><h1>🐝 HIVE-9</h1><p>Autonomous Agent Dashboard</p></div>
+    <div class="agents" id="agent-list"></div>
+    <script>
+        const agents = [
+            { name: "Architect", status: "SYNCING WOOCOMMERCE", active: true, avatar: "screen.png" },
+            { name: "ML_Engineer", status: "LOCAL TTS MODEL ACTIVE", active: true, avatar: "screen.png" },
+            { name: "Coder", status: "FLUTTER SDK READY", active: true, avatar: "screen.png" },
+            { name: "Security", status: "GUARDING PERIMETER", active: true, avatar: "screen.png" },
+            { name: "Pirate", status: "DOCUMENTING IN STYLE", active: true, avatar: "screen.png" },
+            { name: "Integrator", status: "CONNECTING APIs", active: true, avatar: "screen.png" },
+            { name: "Optimizator", status: "RESOURCE MONITORING", active: true, avatar: "screen.png" },
+            { name: "Tester", status: "ERROR CHECKING", active: false, avatar: "screen.png" }
+        ];
+        const container = document.getElementById('agent-list');
+        agents.forEach(a => {
+            const card = document.createElement('div');
+            card.className = 'agent-card';
+            card.innerHTML = `
+                <img src="${a.avatar}" alt="${a.name}" class="agent-avatar" onerror="this.style.display='none'">
+                <div class="agent-info">
+                    <h3>${a.name}</h3>
+                    <p>Status: ${a.status}</p>
+                    <span class="${a.active ? 'status-active' : 'status-inactive'}">● ${a.active ? 'Active' : 'Inactive'}</span>
+                </div>
+            `;
+            container.appendChild(card);
+        });
+    </script>
+</body>
+</html>

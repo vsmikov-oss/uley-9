@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>ULEY Lead Scraper</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,sans-serif;background:#0d1117;color:#e6edf3;padding:20px;max-width:1200px;margin:auto}
+h1{color:#58a6ff;display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:22px;margin-bottom:4px}
+.sub{color:#8b949e;font-size:13px;margin-bottom:16px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.stat{background:#161b22;border:1px solid #30363d;border-radius:8px;padding:16px;text-align:center}
+.stat-num{font-size:28px;font-weight:700;color:#58a6ff}
+.stat-label{font-size:12px;color:#8b949e;margin-top:4px}
+.tabs{display:flex;gap:4px;margin-bottom:16px;flex-wrap:wrap}
+.tab{padding:8px 20px;background:#161b22;border:1px solid #30363d;border-radius:6px;cursor:pointer;font-size:13px;color:#8b949e}
+.tab:hover{border-color:#58a6ff;color:#e6edf3}
+.tab.active{background:#1f6feb;color:#fff;border-color:#1f6feb}
+.tab-content{display:none}
+.tab-content.active{display:block}
+.card{background:#161b22;border:1px solid #30363d;border-radius:8px;padding:20px;margin-bottom:16px}
+.card h2{font-size:15px;margin-bottom:12px;color:#58a6ff;display:flex;justify-content:space-between;align-items:center}
+label{display:block;font-size:13px;color:#8b949e;margin-bottom:4px}
+textarea,input[type=text]{width:100%;padding:10px 12px;background:#0d1117;border:1px solid #30363d;border-radius:6px;color:#e6edf3;font-size:14px;resize:vertical;margin-bottom:12px;font-family:inherit}
+textarea:focus,input:focus{outline:none;border-color:#58a6ff}
+select{width:100%;padding:10px;background:#0d1117;border:1px solid #30363d;border-radius:6px;color:#e6edf3;font-size:14px;margin-bottom:12px}
+.btn{padding:10px 20px;background:#238636;color:#fff;border:none;border-radius:6px;cursor:pointer;font-size:14px;font-weight:600;margin-right:8px;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{background:#2ea043}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn-stop{background:#da3633}
+.btn-stop:hover{background:#b82b27}
+.btn-export{background:#0969da}
+.btn-export:hover{background:#0756be}
+.result-box{background:#0d1117;border:1px solid #30363d;border-radius:6px;padding:12px;margin-top:12px;max-height:500px;overflow-y:auto}
+.progress-bar{height:4px;background:#30363d;border-radius:2px;margin:8px 0;overflow:hidden}
+.progress-bar div{height:100%;background:#238636;width:0;transition:width .3s}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid #30363d}
+th{color:#8b949e;font-weight:600;position:sticky;top:0;background:#161b22;font-size:12px;text-transform:uppercase;letter-spacing:.5px}
+tr:hover{background:#1c2333}
+.badge{display:inline-block;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:600}
+.badge-ok{background:#238636;color:#fff}
+.badge-err{background:#da3633;color:#fff}
+.url-item{display:flex;align-items:center;gap:8px;padding:6px 10px;background:#0d1117;border:1px solid #30363d;border-radius:4px;margin-bottom:4px;font-size:12px}
+.url-item .url-text{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.url-item .url-status{flex-shrink:0}
+.cat-card{background:#0d1117;border:1px solid #30363d;border-radius:6px;padding:12px;margin-bottom:8px}
+.cat-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.cat-name{font-weight:600;font-size:14px;color:#e6edf3}
+.cat-count{font-size:12px;color:#8b949e}
+.site-row{display:flex;align-items:center;gap:8px;padding:6px 8px;background:#161b22;border-radius:4px;margin-bottom:4px}
+.site-row span{flex:1;font-size:13px;overflow:hidden;text-overflow:ellipsis}
+.empty{text-align:center;padding:40px 20px;color:#8b949e;font-size:14px}
+.empty-icon{font-size:48px;margin-bottom:12px;opacity:.3}
+@media(max-width:600px){.stats{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<h1>ULEY Lead Scraper</h1>
+<div class="sub">Web scraping with regex &bull; AI-enhanced via 9Router &bull; CSV/JSON export</div>
+<div class="stats" id="stats-bar">
+<div class="stat"><div class="stat-num" id="stat-total">__INIT_COUNT__</div><div class="stat-label">Total Results</div></div>
+<div class="stat"><div class="stat-num" id="stat-ok">0</div><div class="stat-label">Successful</div></div>
+<div class="stat"><div class="stat-num" id="stat-err">0</div><div class="stat-label">Errors</div></div>
+<div class="stat"><div class="stat-num" id="stat-cats">__INIT_CATS__</div><div class="stat-label">Categories</div></div>
+</div>
+<div class="tabs">
+<div class="tab active" data-tab="scrape">Scrape</div>
+<div class="tab" data-tab="results">Results</div>
+<div class="tab" data-tab="categories">Categories</div>
+</div>
+<div id="tab-scrape" class="tab-content active">
+<div class="card">
+<h2>Scrape URLs</h2>
+<label>Enter URLs (one per line):</label>
+<textarea id="url-input" rows="8" placeholder="https://example.com&#10;https://example2.com&#10;https://www.rimi.lv/e-veikals"></textarea>
+<div style="display:flex;gap:8px;align-items:center;margin-bottom:12px">
+<select id="scrape-mode" style="flex:1;margin-bottom:0">
+<option value="fast">Fast (regex)</option>
+<option value="smart">Smart (LLM-enhanced)</option>
+</select>
+<button class="btn" onclick="startScrape()" id="scrape-btn">Start Scraping</button>
+</div>
+<div id="scrape-progress" style="display:none">
+<div class="progress-bar"><div id="progress-fill"></div></div>
+<div id="progress-text" style="font-size:13px;color:#8b949e;margin-bottom:8px"></div>
+</div>
+<div id="scrape-results" class="result-box" style="display:none"></div>
+</div>
+</div>
+<div id="tab-results" class="tab-content">
+<div class="card">
+<h2>Results <span id="results-count" style="font-size:13px;color:#8b949e">__INIT_COUNT__</span></h2>
+<div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap">
+<button class="btn btn-export" onclick="location.href=basePath+'/results/csv'">CSV</button>
+<button class="btn btn-export" onclick="location.href=basePath+'/results/data'">JSON</button>
+<button class="btn btn-stop" onclick="clearAll()">Clear</button>
+<div style="flex:1;min-width:200px"><input type="text" id="results-search" placeholder="Search..." oninput="filterResults()" style="margin-bottom:0"></div>
+</div>
+<div style="overflow-x:auto"><table><thead><tr><th>#</th><th>URL</th><th>Company</th><th>Email</th><th>Phone</th><th>Country</th><th>Date</th></tr></thead><tbody id="results-body"></tbody></table></div>
+<div id="results-empty" class="empty" style="display:none"><div class="empty-icon">&#128269;</div><div>No results yet. Go to <a href="#" onclick="switchTab('scrape');return false" style="color:#58a6ff">Scrape</a> tab to start.</div></div>
+</div>
+</div>
+<div id="tab-categories" class="tab-content">
+<div class="card">
+<h2>Categories & Saved Sites</h2>
+<div style="display:flex;gap:8px;margin-bottom:12px">
+<input type="text" id="new-cat-input" placeholder="Category name" style="margin-bottom:0">
+<button class="btn" onclick="addCat()">+ Add</button>
+</div>
+<div id="categories-list"></div>
+</div>
+</div>
+<script>
+var basePath = '__BASEPATH__';
+var resultsCache = [];
+
+document.querySelectorAll('.tab').forEach(function(t) {
+  t.addEventListener('click', function() {
+    document.querySelectorAll('.tab').forEach(function(x){x.classList.remove('active')});
+    document.querySelectorAll('.tab-content').forEach(function(x){x.classList.remove('active')});
+    t.classList.add('active');
+    document.getElementById('tab-' + t.getAttribute('data-tab')).classList.add('active');
+    if (t.getAttribute('data-tab') === 'results') loadResults();
+    if (t.getAttribute('data-tab') === 'categories') loadCats();
+  });
+});
+
+function getUrlList() {
+  return document.getElementById('url-input').value.split(/\n/).map(function(s){return s.trim()}).filter(function(s){return s.startsWith('http')});
+}
+
+async function startScrape() {
+  var urls = getUrlList();
+  if (!urls.length) { alert('Enter at least one URL'); return; }
+  var mode = document.getElementById('scrape-mode').value;
+  var btn = document.getElementById('scrape-btn');
+  var progress = document.getElementById('scrape-progress');
+  var progFill = document.getElementById('progress-fill');
+  var progText = document.getElementById('progress-text');
+  var out = document.getElementById('scrape-results');
+  btn.disabled = true; btn.textContent = 'Scraping...';
+  progress.style.display = 'block';
+  out.style.display = 'block';
+  out.innerHTML = '';
+  for (var i = 0; i < urls.length; i++) {
+    var url = urls[i];
+    progFill.style.width = ((i / urls.length) * 100) + '%';
+    progText.textContent = '[' + (i+1) + '/' + urls.length + '] ' + url;
+    var itemDiv = document.createElement('div');
+    itemDiv.className = 'url-item';
+    itemDiv.innerHTML = '<span class="url-text">' + url + '</span><span class="url-status badge">...</span>';
+    out.appendChild(itemDiv);
+    try {
+      var resp = await fetch(basePath + '/results/import', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ urls: [url], prompt: mode })
+      });
+      var j = await resp.json();
+      var r = j.results && j.results[0];
+      if (r && r.status === 'ok') {
+        itemDiv.querySelector('.url-status').className = 'url-status badge badge-ok';
+        itemDiv.querySelector('.url-status').textContent = r.company_name || 'OK';
+      } else {
+        itemDiv.querySelector('.url-status').className = 'url-status badge badge-err';
+        itemDiv.querySelector('.url-status').textContent = r ? r.error : 'ERR';
+      }
+      if (j.total !== undefined) {
+        document.getElementById('stat-total').textContent = j.total;
+        document.getElementById('results-count').textContent = j.total;
+        document.querySelectorAll('.tab')[1].textContent = 'Results (' + j.total + ')';
+      }
+    } catch(e) {
+      itemDiv.querySelector('.url-status').className = 'url-status badge badge-err';
+      itemDiv.querySelector('.url-status').textContent = e.message;
+    }
+  }
+  progFill.style.width = '100%';
+  progText.textContent = 'Done! ' + urls.length + ' URLs processed.';
+  btn.disabled = false; btn.textContent = 'Start Scraping';
+  loadResults();
+}
+
+async function loadResults() {
+  try {
+    var resp = await fetch(basePath + '/results/data');
+    var json = await resp.json();
+    resultsCache = json.results || [];
+    var total = json.total || resultsCache.length || 0;
+    document.getElementById('stat-total').textContent = total;
+    document.getElementById('results-count').textContent = total;
+    document.getElementById('results-empty').style.display = total > 0 ? 'none' : 'block';
+    renderResults(resultsCache);
+  } catch(e) { console.error('loadResults error:', e); }
+}
+
+function renderResults(data) {
+  var tbody = document.getElementById('results-body');
+  if (!data || !data.length) { tbody.innerHTML = ''; return; }
+  var ok = 0, errs = 0;
+  var html = '';
+  for (var i = data.length - 1; i >= 0; i--) {
+    var r = data[i];
+    if (r.company_name) ok++; else if (r.error) errs++;
+    html += '<tr><td>' + (i+1) + '</td>' +
+      '<td style="max-width:250px;overflow:hidden;text-overflow:ellipsis"><a href="' + escapeHtml(r.url||'') + '" target="_blank" style="color:#58a6ff;text-decoration:none">' + escapeHtml(r.url||'') + '</a></td>' +
+      '<td><strong>' + escapeHtml(r.company_name||'') + '</strong></td>' +
+      '<td>' + escapeHtml(r.email||'') + '</td>' +
+      '<td>' + escapeHtml(r.phone||'') + '</td>' +
+      '<td>' + escapeHtml(r.country||'') + '</td>' +
+      '<td style="font-size:11px;color:#8b949e">' + (r.scraped_at ? r.scraped_at.slice(0,10) : '') + '</td></tr>';
+  }
+  tbody.innerHTML = html;
+  document.getElementById('stat-ok').textContent = ok;
+  document.getElementById('stat-err').textContent = errs;
+}
+
+function escapeHtml(s) {
+  if (!s) return '';
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function filterResults() {
+  var q = document.getElementById('results-search').value.toLowerCase();
+  if (!q) { renderResults(resultsCache); return; }
+  var filtered = resultsCache.filter(function(r) {
+    return (r.company_name && r.company_name.toLowerCase().includes(q)) ||
+           (r.url && r.url.toLowerCase().includes(q)) ||
+           (r.email && r.email.toLowerCase().includes(q)) ||
+           (r.phone && r.phone.toLowerCase().includes(q)) ||
+           (r.country && r.country.toLowerCase().includes(q));
+  });
+  renderResults(filtered);
+}
+
+async function clearAll() {
+  if (!confirm('Clear all results?')) return;
+  await fetch(basePath + '/results/import', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({ urls: [] })
+  });
+  resultsCache = [];
+  document.getElementById('results-body').innerHTML = '';
+  document.getElementById('stat-total').textContent = '0';
+  document.getElementById('results-count').textContent = '0';
+  document.getElementById('results-empty').style.display = 'block';
+}
+
+async function loadCats() {
+  try {
+    var resp = await fetch(basePath + '/categories');
+    var cats = await resp.json();
+    var html = '';
+    (cats.categories || []).forEach(function(c, ci) {
+      html += '<div class="cat-card"><div class="cat-header"><span class="cat-name">' + escapeHtml(c.name) + '</span><span class="cat-count">' + (c.sites||[]).length + ' sites <button class="btn btn-stop" style="padding:2px 8px;font-size:11px;margin-left:8px" onclick="delCat(' + ci + ')">X</button></span></div>';
+      (c.sites || []).forEach(function(s, si) {
+        html += '<div class="site-row"><span>' + escapeHtml(s) + '</span><button class="btn btn-stop" style="padding:2px 8px;font-size:11px" onclick="delSite(' + ci + ',' + si + ')">X</button></div>';
+      });
+      html += '<div style="display:flex;gap:4px;margin-top:8px"><input type="text" id="site-in-' + ci + '" placeholder="Add URL" style="margin-bottom:0;padding:6px 10px;font-size:13px"><button class="btn" style="padding:6px 12px;font-size:12px" onclick="addSite(' + ci + ')">+ URL</button></div></div>';
+    });
+    document.getElementById('categories-list').innerHTML = html || '<div class="empty"><div class="empty-icon">&#128193;</div><div>No categories yet</div></div>';
+  } catch(e) { console.error(e); }
+}
+
+async function addCat() {
+  var name = document.getElementById('new-cat-input').value.trim();
+  if (!name) return;
+  var resp = await fetch(basePath + '/categories');
+  var cats = await resp.json();
+  if (!cats.categories) cats.categories = [];
+  cats.categories.push({ name: name, sites: [] });
+  await fetch(basePath + '/categories', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(cats) });
+  document.getElementById('new-cat-input').value = '';
+  loadCats();
+}
+
+async function delCat(ci) {
+  var resp = await fetch(basePath + '/categories');
+  var cats = await resp.json();
+  cats.categories.splice(ci, 1);
+  await fetch(basePath + '/categories', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(cats) });
+  loadCats();
+}
+
+async function addSite(ci) {
+  var url = document.getElementById('site-in-' + ci).value.trim();
+  if (!url) return;
+  var resp = await fetch(basePath + '/categories');
+  var cats = await resp.json();
+  cats.categories[ci].sites.push(url);
+  await fetch(basePath + '/categories', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(cats) });
+  loadCats();
+}
+
+async function delSite(ci, si) {
+  var resp = await fetch(basePath + '/categories');
+  var cats = await resp.json();
+  cats.categories[ci].sites.splice(si, 1);
+  await fetch(basePath + '/categories', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(cats) });
+  loadCats();
+}
+
+setTimeout(loadResults, 200);
+setTimeout(loadCats, 500);
+</script>
+</body>
+</html>

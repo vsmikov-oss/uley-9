@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Uley-9 Dashboard</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-error": "#690005",
+                        "on-primary-container": "#636900",
+                        "on-primary-fixed-variant": "#464a00",
+                        "on-background": "#dfe2eb",
+                        "primary-fixed-dim": "#c5cf00",
+                        "secondary-fixed": "#ffe16d",
+                        "secondary-fixed-dim": "#e9c400",
+                        "tertiary": "#ffffff",
+                        "surface-container": "#1c2026",
+                        "surface-dim": "#10141a",
+                        "primary-container": "#e1ed00",
+                        "tertiary-fixed-dim": "#c2c7ce",
+                        "tertiary-container": "#dee3eb",
+                        "on-surface-variant": "#c8c8ab",
+                        "surface-tint": "#c5cf00",
+                        "primary-fixed": "#e1ed00",
+                        "on-error-container": "#ffdad6",
+                        "inverse-surface": "#dfe2eb",
+                        "inverse-on-surface": "#2d3137",
+                        "on-secondary": "#3a3000",
+                        "outline-variant": "#474832",
+                        "on-primary-fixed": "#1b1d00",
+                        "on-surface": "#dfe2eb",
+                        "error": "#ffb4ab",
+                        "surface": "#10141a",
+                        "inverse-primary": "#5d6300",
+                        "on-secondary-fixed-variant": "#544600",
+                        "on-tertiary-container": "#60656c",
+                        "on-tertiary-fixed": "#171c22",
+                        "surface-bright": "#353940",
+                        "on-tertiary-fixed-variant": "#42474e",
+                        "tertiary-fixed": "#dee3eb",
+                        "on-secondary-container": "#725f00",
+                        "secondary": "#fff9ef",
+                        "surface-container-high": "#262a31",
+                        "on-tertiary": "#2c3137",
+                        "surface-variant": "#31353c",
+                        "surface-container-lowest": "#0a0e14",
+                        "primary": "#ffffff",
+                        "secondary-container": "#ffdb3c",
+                        "surface-container-highest": "#31353c",
+                        "on-secondary-fixed": "#221b00",
+                        "on-primary": "#303300",
+                        "surface-container-low": "#181c22",
+                        "outline": "#929277",
+                        "background": "#10141a",
+                        "error-container": "#93000a"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "margin": "32px",
+                        "container-gap": "16px",
+                        "unit": "4px",
+                        "gutter": "24px"
+                    },
+                    "fontFamily": {
+                        "headline-md": ["Space Grotesk"],
+                        "code-data": ["Space Grotesk"],
+                        "body-base": ["Space Grotesk"],
+                        "label-caps": ["Space Grotesk"],
+                        "display-lg": ["Space Grotesk"]
+                    },
+                    "fontSize": {
+                        "headline-md": ["24px", { "lineHeight": "1.2", "letterSpacing": "0.05em", "fontWeight": "600" }],
+                        "code-data": ["14px", { "lineHeight": "1.4", "letterSpacing": "0.02em", "fontWeight": "500" }],
+                        "body-base": ["16px", { "lineHeight": "1.5", "letterSpacing": "0em", "fontWeight": "400" }],
+                        "label-caps": ["12px", { "lineHeight": "1", "letterSpacing": "0.15em", "fontWeight": "700" }],
+                        "display-lg": ["48px", { "lineHeight": "1.1", "letterSpacing": "-0.02em", "fontWeight": "700" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        .hexagon-bg {
+            background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M30 0l25.98 15v30L30 60 4.02 45V15z' fill-opacity='0.03' fill='%23F2FF00' stroke='%23F2FF00' stroke-width='1' stroke-opacity='0.1'/%3E%3C/svg%3E");
+        }
+        .scanlines {
+            background: linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,0) 50%, rgba(0,0,0,0.1) 50%, rgba(0,0,0,0.1));
+            background-size: 100% 4px;
+        }
+        .neon-glow { text-shadow: 0 0 10px rgba(242, 255, 0, 0.5); }
+        .box-glow { box-shadow: inset 0 0 10px rgba(242, 255, 0, 0.1); }
+        .clip-chamfer { clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px); }
+    </style>
+</head>
+<body class="bg-background text-on-background font-body-base text-body-base h-screen overflow-hidden selection:bg-[#F2FF00] selection:text-black relative">
+<!-- Scanline Overlay -->
+<div class="absolute inset-0 pointer-events-none scanlines z-50"></div>
+<!-- TopAppBar -->
+<header class="flex justify-between items-center w-full px-6 h-16 bg-slate-950/80 backdrop-blur-md docked full-width top-0 border-b border-[#F2FF00]/20 border-b border-[#F2FF00]/30 shadow-[0_0_15px_rgba(242,255,0,0.1)] flat no-shadows inner-glow-sm fixed z-50">
+<div class="flex items-center gap-4">
+<span class="font-black text-[#F2FF00] tracking-widest text-xl neon-glow">ULEY-9 SYSTEM</span>
+</div>
+<div class="flex items-center gap-6">
+<div class="flex gap-4">
+<span class="material-symbols-outlined text-[#F2FF00] hover:bg-[#F2FF00]/10 hover:text-[#F2FF00] transition-all flicker-on-hover scale-[0.98] cursor-pointer" data-icon="sensors">sensors</span>
+<span class="material-symbols-outlined text-[#F2FF00] hover:bg-[#F2FF00]/10 hover:text-[#F2FF00] transition-all flicker-on-hover scale-[0.98] cursor-pointer" data-icon="memory">memory</span>
+<span class="material-symbols-outlined text-[#F2FF00] hover:bg-[#F2FF00]/10 hover:text-[#F2FF00] transition-all flicker-on-hover scale-[0.98] cursor-pointer" data-icon="signal_cellular_alt">signal_cellular_alt</span>
+</div>
+</div>
+</header>
+<!-- SideNavBar -->
+<nav class="fixed left-0 top-16 bottom-0 flex flex-col items-center py-4 z-40 bg-slate-950/90 backdrop-blur-xl docked h-full w-24 border-r border-[#F2FF00]/20 border-r border-[#F2FF00]/30 shadow-[5px_0_20px_rgba(0,0,0,0.5)]">
+<div class="flex-1 flex flex-col gap-2 w-full px-2 mt-4">
+<!-- Agent 01 -->
+<div class="flex flex-col items-center justify-center p-2 bg-[#F2FF00] text-black shadow-[0_0_10px_#F2FF00] rounded-none clip-path-chamfer cursor-pointer">
+<span class="material-symbols-outlined mb-1" data-icon="smart_toy">smart_toy</span>
+<span class="font-mono text-[10px] tracking-widest font-label-caps text-label-caps text-center">Agent 01</span>
+</div>
+<!-- Agent 02 -->
+<div class="flex flex-col items-center justify-center p-2 text-[#F2FF00]/50 hover:text-[#F2FF00] hover:bg-[#F2FF00]/5 cursor-flicker transition-colors duration-100 cursor-pointer">
+<span class="material-symbols-outlined mb-1" data-icon="precision_manufacturing">precision_manufacturing</span>
+<span class="font-mono text-[10px] tracking-widest font-label-caps text-label-caps text-center">Agent 02</span>
+</div>
+<!-- Agent 03 -->
+<div class="flex flex-col items-center justify-center p-2 text-[#F2FF00]/50 hover:text-[#F2FF00] hover:bg-[#F2FF00]/5 cursor-flicker transition-colors duration-100 cursor-pointer">
+<span class="material-symbols-outlined mb-1" data-icon="memory">memory</span>
+<span class="font-mono text-[10px] tracking-widest font-label-caps text-label-caps text-center">Agent 03</span>
+</div>
+<!-- Agent 04 -->
+<div class="flex flex-col items-center justify-center p-2 text-[#F2FF00]/50 hover:text-[#F2FF00] hover:bg-[#F2FF00]/5 cursor-flicker transition-colors duration-100 cursor-pointer">
+<span class="material-symbols-outlined mb-1" data-icon="psychology">psychology</span>
+<span class="font-mono text-[10px] tracking-widest font-label-caps text-label-caps text-center">Agent 04</span>
+</div>
+<!-- Agent 05 -->
+<div class="flex flex-col items-center justify-center p-2 text-[#F2FF00]/50 hover:text-[#F2FF00] hover:bg-[#F2FF00]/5 cursor-flicker transition-colors duration-100 cursor-pointer">
+<span class="material-symbols-outlined mb-1" data-icon="settings_input_antenna">settings_input_antenna</span>
+<span class="font-mono text-[10px] tracking-widest font-label-caps text-label-caps text-center">Agent 05</span>
+</div>
+<!-- Agent 06 -->
+<div class="flex flex-col items-center justify-center p-2 text-[#F2FF00]/50 hover:text-[#F2FF00] hover:bg-[#F2FF00]/5 cursor-flicker transition-colors duration-100 cursor-pointer">
+<span class="material-symbols-outlined mb-1" data-icon="biometric_setup">android_fingerprint</span>
+<span class="font-mono text-[10px] tracking-widest font-label-caps text-label-caps text-center">Agent 06</span>
+</div>
+<!-- Agent 07 -->
+<div class="flex flex-col items-center justify-center p-2 text-[#F2FF00]/50 hover:text-[#F2FF00] hover:bg-[#F2FF00]/5 cursor-flicker transition-colors duration-100 cursor-pointer">
+<span class="material-symbols-outlined mb-1" data-icon="radar">radar</span>
+<span class="font-mono text-[10px] tracking-widest font-label-caps text-label-caps text-center">Agent 07</span>
+</div>
+<!-- Agent 08 -->
+<div class="flex flex-col items-center justify-center p-2 text-[#F2FF00]/50 hover:text-[#F2FF00] hover:bg-[#F2FF00]/5 cursor-flicker transition-colors duration-100 cursor-pointer">
+<span class="material-symbols-outlined mb-1" data-icon="visibility">visibility</span>
+<span class="font-mono text-[10px] tracking-widest font-label-caps text-label-caps text-center">Agent 08</span>
+</div>
+<!-- Agent 09 -->
+<div class="flex flex-col items-center justify-center p-2 text-[#F2FF00]/50 hover:text-[#F2FF00] hover:bg-[#F2FF00]/5 cursor-flicker transition-colors duration-100 cursor-pointer">
+<span class="material-symbols-outlined mb-1" data-icon="security">security</span>
+<span class="font-mono text-[10px] tracking-widest font-label-caps text-label-caps text-center">Agent 09</span>
+</div>
+</div>
+<div class="mt-auto w-full px-2 flex flex-col gap-2">
+<div class="flex flex-col items-center justify-center p-2 text-[#F2FF00]/50 hover:text-[#F2FF00] hover:bg-[#F2FF00]/5 cursor-pointer">
+<span class="material-symbols-outlined mb-1" data-icon="query_stats">query_stats</span>
+<span class="font-mono text-[10px] tracking-widest font-label-caps text-label-caps text-center">Diagnostics</span>
+</div>
+<div class="flex flex-col items-center justify-center p-2 text-[#F2FF00]/50 hover:text-[#F2FF00] hover:bg-[#F2FF00]/5 cursor-pointer">
+<span class="material-symbols-outlined mb-1" data-icon="terminal">terminal</span>
+<span class="font-mono text-[10px] tracking-widest font-label-caps text-label-caps text-center">Logs</span>
+</div>
+</div>
+</nav>
+<!-- Main Canvas -->
+<main class="ml-24 mt-16 h-[calc(100vh-4rem)] p-container-gap hexagon-bg overflow-y-auto">
+<div class="grid grid-cols-12 gap-container-gap h-full">
+<!-- Center Column: Voice & Launch -->
+<div class="col-span-8 flex flex-col gap-container-gap h-full">
+<!-- Voice Module -->
+<div class="bg-surface-container/80 backdrop-blur-md border border-outline-variant p-6 relative clip-chamfer box-glow flex-1 flex flex-col justify-center items-center">
+<div class="absolute top-2 left-2 flex items-center gap-2">
+<div class="w-2 h-2 bg-[#F2FF00] rounded-full animate-pulse"></div>
+<span class="font-label-caps text-label-caps text-[#F2FF00] tracking-widest">AUDIO LINK</span>
+</div>
+<div class="text-center mb-8">
+<h2 class="font-display-lg text-display-lg text-[#F2FF00] neon-glow">ШЕФ: МИКРОФОН ON</h2>
+</div>
+<!-- Waveform Placeholder -->
+<div class="w-full max-w-2xl h-32 flex items-center justify-center gap-1">
+<div class="w-2 h-8 bg-[#F2FF00] opacity-50"></div>
+<div class="w-2 h-16 bg-[#F2FF00] opacity-70"></div>
+<div class="w-2 h-24 bg-[#F2FF00] opacity-90 box-shadow-[0_0_10px_#F2FF00]"></div>
+<div class="w-2 h-32 bg-[#F2FF00] box-shadow-[0_0_15px_#F2FF00]"></div>
+<div class="w-2 h-20 bg-[#F2FF00] opacity-80"></div>
+<div class="w-2 h-12 bg-[#F2FF00] opacity-60"></div>
+<div class="w-2 h-6 bg-[#F2FF00] opacity-40"></div>
+</div>
+</div>
+<!-- Launch Buttons Module -->
+<div class="bg-surface-container/80 backdrop-blur-md border border-outline-variant p-6 relative clip-chamfer box-glow">
+<div class="absolute top-2 left-2">
+<span class="font-label-caps text-label-caps text-on-surface-variant tracking-widest">QUICK LAUNCH PROTOCOLS</span>
+</div>
+<div class="grid grid-cols-4 gap-4 mt-6">
+<button class="bg-surface-dim border border-[#F2FF00]/30 text-[#F2FF00] hover:bg-[#F2FF00] hover:text-black font-code-data text-code-data py-3 px-4 clip-chamfer transition-all flex items-center justify-center gap-2 group">
+<span class="material-symbols-outlined text-[18px]" data-icon="api">api</span>
+                            Stitch
+                        </button>
+<button class="bg-surface-dim border border-[#F2FF00]/30 text-[#F2FF00] hover:bg-[#F2FF00] hover:text-black font-code-data text-code-data py-3 px-4 clip-chamfer transition-all flex items-center justify-center gap-2 group">
+<span class="material-symbols-outlined text-[18px]" data-icon="flight_takeoff">flight_takeoff</span>
+                            Antigravity
+                        </button>
+<button class="bg-surface-dim border border-[#F2FF00]/30 text-[#F2FF00] hover:bg-[#F2FF00] hover:text-black font-code-data text-code-data py-3 px-4 clip-chamfer transition-all flex items-center justify-center gap-2 group">
+<span class="material-symbols-outlined text-[18px]" data-icon="javascript">javascript</span>
+                            NestJS
+                        </button>
+<button class="bg-surface-dim border border-[#F2FF00]/30 text-[#F2FF00] hover:bg-[#F2FF00] hover:text-black font-code-data text-code-data py-3 px-4 clip-chamfer transition-all flex items-center justify-center gap-2 group">
+<span class="material-symbols-outlined text-[18px]" data-icon="directions_boat">directions_boat</span>
+                            Portainer
+                        </button>
+</div>
+</div>
+<!-- Bottom Integrations -->
+<div class="bg-surface-container/80 backdrop-blur-md border border-outline-variant p-6 relative clip-chamfer box-glow flex gap-6">
+<div class="flex-1 border-r border-outline-variant pr-6">
+<span class="font-label-caps text-label-caps text-on-surface-variant tracking-widest block mb-4">INTEGRATIONS</span>
+<div class="flex gap-4">
+<div class="bg-surface-dim p-3 border border-outline-variant flex items-center gap-2 text-on-surface font-code-data text-code-data">
+<span class="material-symbols-outlined text-secondary-fixed" data-icon="shopping_cart">shopping_cart</span> WooCommerce
+                            </div>
+<div class="bg-surface-dim p-3 border border-outline-variant flex items-center gap-2 text-on-surface font-code-data text-code-data">
+<span class="material-symbols-outlined text-secondary-fixed" data-icon="phone_android">phone_android</span> Flutter SDK
+                            </div>
+</div>
+</div>
+<div class="flex-1">
+<div class="flex items-center justify-between mb-4">
+<span class="font-label-caps text-label-caps text-[#F2FF00] tracking-widest">AI BRAIN: LOCAL ACTIVE</span>
+<span class="material-symbols-outlined text-[#F2FF00]" data-icon="smart_toy">smart_toy</span>
+</div>
+<div class="bg-surface-dim p-3 border border-[#F2FF00]/30 text-[#F2FF00] font-code-data text-code-data flex items-center justify-between">
+<span>Llama Model Status</span>
+<div class="w-3 h-3 bg-[#F2FF00] rounded-sm shadow-[0_0_8px_#F2FF00]"></div>
+</div>
+</div>
+</div>
+</div>
+<!-- Right Column: Logs & Status -->
+<div class="col-span-4 flex flex-col gap-container-gap h-full">
+<!-- Status Box -->
+<div class="bg-surface-container/80 backdrop-blur-md border border-[#F2FF00]/50 p-6 relative clip-chamfer box-glow">
+<div class="flex items-center justify-between mb-2">
+<span class="font-label-caps text-label-caps text-[#F2FF00] tracking-widest">SYSTEM STATUS</span>
+<div class="w-3 h-3 bg-[#F2FF00] shadow-[0_0_10px_#F2FF00] rounded-sm"></div>
+</div>
+<h3 class="font-headline-md text-headline-md text-on-surface mt-2">OFFLINE AUTONOMOUS MODE</h3>
+</div>
+<!-- Logs Window -->
+<div class="bg-surface-container/80 backdrop-blur-md border border-outline-variant p-0 relative clip-chamfer flex-1 flex flex-col">
+<div class="p-3 border-b border-outline-variant bg-surface-dim/50 flex justify-between items-center">
+<span class="font-label-caps text-label-caps text-on-surface-variant tracking-widest">SYSTEM LOGS [TERMINAL]</span>
+<span class="material-symbols-outlined text-on-surface-variant text-[16px]" data-icon="terminal">terminal</span>
+</div>
+<div class="p-4 font-code-data text-code-data text-on-surface-variant overflow-y-auto flex-1 flex flex-col gap-1">
+<div class="flex gap-2"><span class="text-secondary-fixed">[10:42:01]</span> <span class="text-[#F2FF00]">SYS:</span> Initializing Agent 01 parameters...</div>
+<div class="flex gap-2"><span class="text-secondary-fixed">[10:42:05]</span> <span class="text-[#F2FF00]">SYS:</span> Handshake complete.</div>
+<div class="flex gap-2"><span class="text-secondary-fixed">[10:43:12]</span> <span class="text-error">ERR:</span> Minor packet loss on Port 3042. Retrying...</div>
+<div class="flex gap-2"><span class="text-secondary-fixed">[10:43:14]</span> <span class="text-[#F2FF00]">SYS:</span> Connection re-established.</div>
+<div class="flex gap-2"><span class="text-secondary-fixed">[10:45:00]</span> <span class="text-tertiary-fixed-dim">LOG:</span> Routine memory dump scheduled.</div>
+<div class="flex gap-2"><span class="text-secondary-fixed">[10:48:22]</span> <span class="text-[#F2FF00]">SYS:</span> Awaiting voice command input...</div>
+<div class="mt-auto pt-4 flex gap-2">
+<span class="text-[#F2FF00] animate-pulse">_</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</main>
+</body></html>

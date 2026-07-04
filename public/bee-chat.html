@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta http-equiv="cache-control" content="no-cache, no-store, must-revalidate">
+<title>Bee Chat — ULEY</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;700;900&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#05070a;color:#e0e0e0;font-family:Outfit,sans-serif;padding:20px;min-height:100vh}
+h1{color:#ffc800;font-weight:900;margin-bottom:4px}
+.sub{color:#4a6a8a;font-size:.85rem;margin-bottom:16px}
+.nav a{text-decoration:none;padding:8px 16px;border-radius:8px;font-size:.85rem;border:1px solid rgba(0,242,255,.2);color:#00f2ff;display:inline-block;margin-bottom:16px;transition:.2s}
+.nav a:hover{background:rgba(0,242,255,.1)}
+.layout{display:grid;grid-template-columns:200px 1fr;gap:12px;height:70vh}
+@media(max-width:700px){.layout{grid-template-columns:1fr}}
+.bees{background:rgba(13,17,23,.85);border:1px solid rgba(255,200,0,.15);border-radius:12px;padding:10px;overflow-y:auto}
+.bees .b{padding:8px 10px;border-radius:8px;cursor:pointer;margin-bottom:3px;border:1px solid transparent;transition:.2s}
+.bees .b:hover{background:rgba(255,200,0,.08);border-color:rgba(255,200,0,.2)}
+.bees .b.sel{background:rgba(255,200,0,.12);border-color:#ffc800}
+.bees .b .n{font-weight:600;font-size:.85rem}
+.bees .b .r{font-size:.7rem;color:#4a6a8a}
+.chat{display:flex;flex-direction:column;background:rgba(13,17,23,.85);border:1px solid rgba(0,242,255,.12);border-radius:12px;overflow:hidden}
+.chat .h{padding:10px 14px;border-bottom:1px solid rgba(255,255,255,.08);font-weight:700;font-size:.9rem;display:flex;justify-content:space-between;align-items:center}
+.chat .h .s{font-size:.7rem;color:#2ecc71}
+.chat .m{flex:1;padding:14px;overflow-y:auto;display:flex;flex-direction:column;gap:8px}
+.chat .m .msg{max-width:80%;padding:8px 12px;border-radius:10px;font-size:.85rem;line-height:1.4}
+.chat .m .msg.u{background:#1a2332;align-self:flex-end;border:1px solid rgba(0,242,255,.15)}
+.chat .m .msg.b{background:#0f1a24;align-self:flex-start;border:1px solid rgba(255,200,0,.1)}
+.chat .m .msg .w{font-size:.7rem;color:#4a6a8a;margin-bottom:2px;font-weight:600}
+.chat .m .msg .e{font-size:.6rem;color:#2a3a4a;margin-top:2px}
+.chat .m .empty{padding:30px 10px;text-align:center;color:#3a4a5a;font-size:.85rem}
+.c{display:flex;gap:6px;padding:8px 12px;border-top:1px solid rgba(255,255,255,.05);align-items:center;flex-wrap:wrap}
+.c #in{flex:1;padding:8px 12px;border-radius:8px;border:1px solid rgba(255,255,255,.1);background:rgba(0,0,0,.3);color:#fff;font-size:13px;font-family:Outfit;outline:none;min-width:100px}
+.c #in:disabled{opacity:.3}
+.c #btn{padding:8px 16px;border-radius:8px;border:none;background:linear-gradient(135deg,#ffc800,#ff9f00);color:#0a0e17;font-weight:700;cursor:pointer;font-size:.8rem;transition:.2s}
+.c #btn:disabled{opacity:.3}
+.c #btn:not(:disabled):hover{transform:translateY(-1px)}
+.ic{font-size:1.2rem;cursor:pointer;padding:6px;border-radius:8px;transition:.2s;user-select:none;line-height:1}
+.ic.on{background:rgba(0,242,255,.12);color:#00f2ff}
+.ic:hover{background:rgba(255,255,255,.05)}
+#tt{font-size:1rem}
+#tt.on{color:#00f2ff}
+@media(max-width:700px){.bees{display:flex;flex-wrap:wrap;gap:4px;height:auto;max-height:120px;overflow-y:auto}.bees .b{flex:0 0 auto;min-width:80px}body{padding:10px}}
+</style>
+</head>
+<body>
+<h1>🐝 Bee Chat</h1>
+<div class="sub">LEY-9 Swarm · Talk to your bees · <span id="tt" class="ic on" onclick="tt()" title="Toggle TTS">🔊</span></div>
+<div class="nav">
+  <a href="/">⏎ Home</a>
+  <a href="/swarm">📨 Messages</a>
+  <a href="/swarm-hub">🏪 Swarm Hub</a>
+  <a href="/swarm-jobs">⚡ Jobs</a>
+</div>
+<div class="layout">
+  <div class="bees" id="bx"></div>
+  <div class="chat">
+    <div class="h"><span id="cn">🐝 Select a bee</span><span class="s" id="cs"></span></div>
+    <div class="m" id="mx"><div class="empty">Select a bee to start chatting</div></div>
+    <div class="c">
+      <span class="ic" id="mm" onclick="mm()" title="Mic">🎤</span>
+      <select id="sp" onchange="spd()" style="background:0;border:1px solid rgba(255,255,255,.1);color:#4a6a8a;border-radius:6px;padding:4px;font-size:.7rem;cursor:pointer">
+        <option value="0.5">0.5x</option>
+        <option value="0.75">0.75x</option>
+        <option value="1" selected>1x</option>
+        <option value="1.25">1.25x</option>
+        <option value="1.5">1.5x</option>
+        <option value="2">2x</option>
+      </select>
+      <span class="ic" onclick="slc()" title="Silence">⊘</span>
+      <span class="ic" onclick="rst()" title="Reset">■</span>
+      <input type="text" id="in" placeholder="Select a bee..." disabled>
+      <button id="btn" onclick="sd()" disabled>→</button>
+    </div>
+    <div class="c" style="border-top:1px solid rgba(255,255,255,.05);padding:6px 12px;gap:6px">
+      <span style="font-size:.7rem;color:#4a6a8a">🐝</span>
+      <input type="text" id="scmd" placeholder="ENTER COMMAND FOR THE SWARM..." style="flex:1;padding:6px 10px;border-radius:6px;border:1px solid rgba(255,255,255,.1);background:rgba(0,0,0,.3);color:#fff;font-size:12px;font-family:Outfit;outline:none">
+      <button onclick="exec()" style="padding:6px 12px;border-radius:6px;border:none;background:#ffc800;color:#0a0e17;font-weight:700;cursor:pointer;font-size:.75rem">EXECUTE</button>
+    </div>
+  </div>
+</div>
+<script>
+var BEE = {"bee-queen":{n:"Bee-Queen",i:"👑",r:"Стратегия"},"bee-coder":{n:"Bee-Coder",i:"💻",r:"Разработка"},"bee-analyst":{n:"Bee-Analyst",i:"📊",r:"Аналитика"},"deepseek-search":{n:"DeepSeek-Search",i:"🔍",r:"Поиск"},"bee-architect":{n:"Bee-Architect",i:"🏗️",r:"Архитектура"},"bee-seo":{n:"Bee-SEO",i:"📈",r:"SEO"},"bee-devops":{n:"Bee-DevOps",i:"⚙️",r:"DevOps"},"bee-critic":{n:"Bee-Critic",i:"🔎",r:"Код-ревью"},"bee-designer":{n:"Bee-Designer",i:"🎨",r:"UI/UX Дизайн"},"bee-stylist":{n:"Bee-Stylist",i:"🎭",r:"Стиль"},"bee-writer":{n:"Bee-Writer",i:"✍️",r:"Контент"},"bee-secretary":{n:"Bee-Secretary",i:"📋",r:"Секретарь"},"bee-guard":{n:"Bee-Guard",i:"🛡️",r:"Безопасность"},"bee-artist":{n:"Bee-Artist",i:"🎨",r:"Художник"},"hornet-search":{n:"Hornet-Search",i:"🐝",r:"Поисковик"}};
+var CUR = null, AUT = true, MR = null, MS = null, SV = 1, SR = null;
+
+(function(){
+var bx = document.getElementById('bx');
+for(var id in BEE){(function(i){var b=BEE[i],d=document.createElement('div');d.className='b';d.id='b'+i;d.innerHTML='<div class="n">'+b.i+' '+b.n+'</div><div class="r">'+b.r+'</div>';d.onclick=function(){sel(i);};bx.appendChild(d);})(id);}
+})();
+
+function sel(id){
+  CUR=id;
+  var all=document.querySelectorAll('.b');
+  for(var j=0;j<all.length;j++)all[j].className='b';
+  document.getElementById('b'+id).className='b sel';
+  var b=BEE[id];
+  document.getElementById('cn').textContent=b?b.i+' '+b.n:id;
+  document.getElementById('cs').textContent='🟢 '+(b?b.r:'');
+  document.getElementById('in').disabled=false;
+  document.getElementById('btn').disabled=false;
+  document.getElementById('in').placeholder='Ask '+(b?b.n:id)+'...';
+  document.getElementById('in').focus();
+  var saved=localStorage.getItem('bc_'+id);
+  document.getElementById('mx').innerHTML=saved||'<div class="empty">Chat with '+(b?b.n:id)+'</div>';
+}
+
+function sd(){
+  var inp=document.getElementById('in'),msg=inp.value.trim();
+  if(!msg||!CUR)return;
+  inp.value='';document.getElementById('btn').disabled=true;
+  var mx=document.getElementById('mx');
+  var emp=mx.querySelector('.empty');if(emp)emp.remove();
+  mx.innerHTML+='<div class="msg u"><div class="w">You</div><div class="t">'+escH(msg)+'</div><div class="e">'+time()+'</div></div>';
+  var lid='l'+Date.now();
+  mx.innerHTML+='<div class="msg b" id="'+lid+'"><div class="t" style="color:#4a6a8a">typing...</div></div>';
+  mx.scrollTop=mx.scrollHeight;
+  var x=new XMLHttpRequest();
+  x.open('POST','/api/swarm/ask/'+CUR,true);
+  x.setRequestHeader('Content-Type','application/json');
+  x.onload=function(){
+    var le=document.getElementById(lid);if(le)le.remove();
+    try{var d=JSON.parse(x.responseText);var txt=d.response||'(no response)';var a=BEE[CUR];mx.innerHTML+='<div class="msg b"><div class="w" style="color:#ffc800">'+(a?a.i+' '+a.n:CUR)+'</div><div class="t">'+escH(txt)+'</div><div class="e">'+time()+' <span style="cursor:pointer" onclick="sp(\''+CUR+'\',\''+escQ(txt)+'\')">🔊</span></div></div>';if(AUT)sp(CUR,txt);}catch(e){mx.innerHTML+='<div class="msg b"><div class="w" style="color:#ff4757">Error</div><div class="t">'+e.message+'</div></div>';}
+    mx.scrollTop=mx.scrollHeight;document.getElementById('btn').disabled=false;saveChat();
+  };
+  x.onerror=function(){var le=document.getElementById(lid);if(le)le.remove();mx.innerHTML+='<div class="msg b"><div class="w" style="color:#ff4757">Network Error</div></div>';document.getElementById('btn').disabled=false;};
+  x.send(JSON.stringify({message:msg}));
+}
+
+function saveChat(){if(CUR)localStorage.setItem('bc_'+CUR,document.getElementById('mx').innerHTML);}
+function escH(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function escQ(s){return s.replace(/\\/g,'\\\\').replace(/'/g,"\\'");}
+function time(){return new Date().toLocaleTimeString();}
+
+var TQ = [];
+function sp(b,t){
+  if(!t)return;
+  var words=t.split(/\s+/);
+  if(words.length<=60){_sp(b,t);return;}
+  // Split into chunks of 50 words, play sequentially
+  for(var i=0;i<words.length;i+=50){
+    TQ.push({bee:b,text:words.slice(i,i+50).join(' ')});
+  }
+  if(TQ.length>0)_playQ();
+}
+function _sp(b,t){
+  var x=new XMLHttpRequest();
+  x.open('POST','/api/tts/speak',true);
+  x.setRequestHeader('Content-Type','application/json');
+  x.responseType='blob';
+  x.onload=function(){
+    if(x.status==200){
+      var a=new Audio(URL.createObjectURL(x.response));
+      a.playbackRate=SV;
+      a.onended=function(){_nextQ();};
+      a.play();
+    }else{_nextQ();}
+  };
+  x.onerror=function(){_nextQ();};
+  x.send(JSON.stringify({bee:b,text:t}));
+}
+function _playQ(){if(TQ.length>0){var q=TQ.shift();_sp(q.bee,q.text);}}
+function _nextQ(){if(TQ.length>0)_playQ();}
+function tt(){AUT=!AUT;document.getElementById('tt').className='ic'+(AUT?' on':'');}
+function spd(){SV=parseFloat(document.getElementById('sp').value);}
+function slc(){var a=document.querySelector('audio');if(a){a.pause();a.src='';}}
+function rst(){if(!confirm('Clear chat?'))return;document.getElementById('mx').innerHTML='<div class="empty">Chat cleared</div>';if(CUR)localStorage.removeItem('bc_'+CUR);}
+
+function restorePH(){if(CUR&&BEE[CUR])document.getElementById('in').placeholder='Ask '+BEE[CUR].n+'...';else document.getElementById('in').placeholder='Select a bee...';}
+
+function mm(){
+  var btn=document.getElementById('mm');
+  // If already recording (whisper fallback mode)
+  if(MR&&MR.state==='recording'){
+    MR.stop();MR=null;
+    if(MS){MS.getTracks().forEach(function(t){t.stop();});MS=null;}
+    btn.className='ic';restorePH();return;
+  }
+  // If already listening (Web Speech API mode)
+  if(SR){
+    SR.stop();SR=null;
+    btn.className='ic';restorePH();return;
+  }
+  // Try Web Speech API first (Chrome/Android native speech recognition)
+  var WSA = window.SpeechRecognition||window.webkitSpeechRecognition||window.mozSpeechRecognition||window.msSpeechRecognition;
+  if(WSA&&!window.__noSpeechRecognition){
+    try{
+      SR=new WSA();
+      SR.lang='ru-RU';
+      SR.continuous=false;
+      SR.interimResults=false;
+      SR.maxAlternatives=1;
+      var started=false;
+      SR.onstart=function(){
+        started=true;
+        btn.className='ic on';
+        document.getElementById('in').placeholder='🎤 Listening...';
+      };
+      SR.onresult=function(e){
+        var t=e.results[0][0].transcript;
+        document.getElementById('in').value=t;
+        btn.className='ic';SR=null;
+        sd();
+      };
+      SR.onerror=function(e){
+        btn.className='ic';SR=null;
+        if(e.error==='not-allowed'){document.getElementById('in').placeholder='Mic denied';setTimeout(restorePH,2000);return;}
+        if(e.error==='no-speech'){document.getElementById('in').placeholder='No speech';setTimeout(restorePH,2000);return;}
+        // SpeechRecognition failed (maybe not supported on this browser) - fall back to whisper
+        window.__noSpeechRecognition=true;
+        document.getElementById('in').placeholder='Fallback to whisper...';
+        SR=null;
+        mm_fallback();
+      };
+      SR.onend=function(){
+        if(!started){window.__noSpeechRecognition=true;mm_fallback();return;}
+        if(SR){SR=null;btn.className='ic';}
+      };
+      SR.start();
+      return;
+    }catch(e){window.__noSpeechRecognition=true;}
+  }
+  // Fallback: MediaRecorder + whisper backend
+  mm_fallback();
+}
+
+function mm_fallback(){
+  var btn=document.getElementById('mm');
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){alert('Mic not supported');return;}
+  document.getElementById('in').placeholder='Requesting mic...';
+  navigator.mediaDevices.getUserMedia({audio:true}).then(function(s){
+    MS=s;var chunks=[];MR=new MediaRecorder(s);
+    MR.ondataavailable=function(e){if(e.data.size>0)chunks.push(e.data);};
+    MR.onstop=function(){
+      if(chunks.length===0){document.getElementById('in').placeholder='No audio';setTimeout(restorePH,1500);return;}
+      var blob=new Blob(chunks,{type:'audio/webm'});
+      if(blob.size<500){document.getElementById('in').placeholder='Too short';setTimeout(restorePH,1500);return;}
+      document.getElementById('in').placeholder='Transcribing...';
+      var fd=new FormData();fd.append('audio',blob,'speech.webm');
+      var x=new XMLHttpRequest();
+      x.open('POST','/api/whisper/transcribe',true);
+      x.onload=function(){try{var d=JSON.parse(x.responseText);if(d&&d.text){document.getElementById('in').value=d.text;sd();}else{document.getElementById('in').placeholder='No speech';setTimeout(restorePH,1500);}}catch(e){document.getElementById('in').placeholder='Error';setTimeout(restorePH,1500);}};
+      x.onerror=function(){document.getElementById('in').placeholder='Network error';setTimeout(restorePH,1500);};
+      x.send(fd);
+    };
+    MR.start(500);
+    btn.className='ic on';
+    document.getElementById('in').placeholder='🎤 Recording...';
+    setTimeout(function(){if(MR&&MR.state==='recording'){mm();}},10000);
+  }).catch(function(err){
+    document.getElementById('in').placeholder='Mic denied';
+    btn.className='ic';
+    setTimeout(restorePH,2000);
+  });
+}
+
+function exec(){
+  var inp=document.getElementById('scmd'),cmd=inp.value.trim();
+  if(!cmd)return;
+  inp.value='Delegating...';inp.disabled=true;
+  var x=new XMLHttpRequest();
+  x.open('POST','/api/swarm/delegate',true);
+  x.setRequestHeader('Content-Type','application/json');
+  x.onload=function(){inp.value='';inp.disabled=false;try{var j=JSON.parse(x.responseText);inp.placeholder='✅ Task: '+(j.jobId?j.jobId.substring(0,20):'delegated!');}catch(e){inp.placeholder='✅ Task delegated!';}setTimeout(function(){inp.placeholder='ENTER COMMAND FOR THE SWARM...';},4000);};
+  x.onerror=function(){inp.value='';inp.disabled=false;};
+  x.send(JSON.stringify({task:cmd}));
+}
+setInterval(saveChat,5000);
+</script>
+</body>
+</html>
